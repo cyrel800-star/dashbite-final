@@ -419,6 +419,20 @@ export default function RiderPortal(props) {
                           </button>
                         </>
                       )}
+                      {(status === "PICKED_UP" || status === "ASSIGNED" || status === "READY" || status === "PREPARING" || status === "ACCEPTED" || Boolean(order.rider_id)) && (
+                        <button
+                          className="btn gh sm"
+                          onClick={() => {
+                            const orderId = order.id || order.order_id;
+                            if (orderId && String(orderId) !== "undefined") {
+                              setChatOrder(String(orderId));
+                              setView("chat");
+                            }
+                          }}
+                        >
+                          <Icon name="message" size={16} /> Chat
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -546,7 +560,7 @@ export default function RiderPortal(props) {
       </section>
     ),
 
-    deliveries: () => (
+    deliveries: ({ setView }) => (
       <section className="card">
         <div className="row">
           <div>
@@ -636,6 +650,20 @@ export default function RiderPortal(props) {
                         </button>
                       </>
                     )}
+                    {(status === "PICKED_UP" || status === "ASSIGNED" || status === "READY" || status === "PREPARING" || status === "ACCEPTED" || Boolean(order.rider_id)) && (
+                      <button
+                        className="btn gh sm"
+                        onClick={() => {
+                          const orderId = order.id || order.order_id;
+                          if (orderId && String(orderId) !== "undefined") {
+                            setChatOrder(String(orderId));
+                            setView("chat");
+                          }
+                        }}
+                      >
+                        <Icon name="message" size={16} /> Chat
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -673,16 +701,31 @@ export default function RiderPortal(props) {
       </section>
     ),
 
-    chat: () => (
-      <ChatPanel
-        role="rider"
-        title="Customer & Restaurant Chat"
-        orders={activeDeliveries.map((d) => ({
-          id: d.id,
-          label: `Order #${d.id} · ${d.restaurant?.name || "Restaurant"}`,
-        }))}
-      />
-    ),
+    chat: () => {
+      const acceptedOrders = activeDeliveries
+        .filter((d) => {
+          const s = (d.status || "").toUpperCase();
+          const hasValidId = Boolean(d && (d.id || d.order_id));
+          const isAccepted = s === "PICKED_UP" || s === "ASSIGNED" || s === "READY" || s === "PREPARING" || s === "ACCEPTED" || Boolean(d.rider_id);
+          return hasValidId && isAccepted;
+        })
+        .map((d) => {
+          const orderId = d.id || d.order_id;
+          return {
+            id: orderId,
+            label: `Order #${orderId} · ${d.restaurant?.name || "Restaurant"}`,
+          };
+        });
+
+      return (
+        <ChatPanel
+          role="rider"
+          title="Customer & Restaurant Chat"
+          initialOrderId={chatOrder}
+          orders={acceptedOrders}
+        />
+      );
+    },
   };
 
   return <PortalFrame role="RIDER" {...props} placeholder="Search orders, deliveries, or locations…" screens={screens} />;

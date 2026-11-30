@@ -13,7 +13,13 @@ export class ApiError extends Error {
 function getInitialApiBase() {
   const requestedBase = new URLSearchParams(window.location.search).get("api");
   const savedBase = window.localStorage.getItem("dashbite.apiBase");
-  // Default to relative /api which is proxied by Vite or served by web server
+  
+  // Auto-detect local development
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    return (requestedBase || savedBase || "http://127.0.0.1:8000/api").trim().replace(/\/+$/, "");
+  }
+
+  // Default for production (relative /api)
   return (requestedBase || savedBase || "/api").trim().replace(/\/+$/, "") || "/api";
 }
 
@@ -140,9 +146,15 @@ export const api = Object.freeze({
     return request(`/orders/${id}`);
   },
   getMessages(orderId) {
+    if (!orderId || orderId === "undefined" || orderId === "null") {
+      return Promise.reject(new ApiError("Invalid order ID for chat messages.", { code: "INVALID_ORDER_ID" }));
+    }
     return request(`/orders/${orderId}/messages`);
   },
   sendChatMessage(orderId, body) {
+    if (!orderId || orderId === "undefined" || orderId === "null") {
+      return Promise.reject(new ApiError("Invalid order ID for chat messages.", { code: "INVALID_ORDER_ID" }));
+    }
     return request(`/orders/${orderId}/messages`, {
       method: "POST",
       body: { body },

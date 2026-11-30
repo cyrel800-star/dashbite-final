@@ -3,8 +3,12 @@ import { api, formatError } from "../lib/api.js";
 import Icon from "../ui/Icon.jsx";
 import { Empty, toast } from "../ui/components.jsx";
 
-export default function ChatPanel({ role, orders, title = "Order Chat" }) {
-  const [selectedOrder, setSelectedOrder] = useState("");
+export default function ChatPanel({ role, orders, title = "Order Chat", initialOrderId = "" }) {
+  const [selectedOrder, setSelectedOrder] = useState(() => {
+    if (initialOrderId && String(initialOrderId) !== "undefined") return String(initialOrderId);
+    const firstValid = (orders || []).find((o) => o && o.id && String(o.id) !== "undefined");
+    return firstValid ? String(firstValid.id) : "";
+  });
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,16 +16,24 @@ export default function ChatPanel({ role, orders, title = "Order Chat" }) {
   const [error, setError] = useState("");
   const scrollRef = useRef(null);
 
-  // Auto-select first order
+  // Auto-select initial order or first valid order
   useEffect(() => {
-    if (orders?.length && !selectedOrder) {
-      setSelectedOrder(String(orders[0].id));
+    if (initialOrderId && String(initialOrderId) !== "undefined") {
+      setSelectedOrder(String(initialOrderId));
+    } else if (orders?.length && (!selectedOrder || selectedOrder === "undefined")) {
+      const firstValid = orders.find((o) => o && o.id && String(o.id) !== "undefined");
+      if (firstValid) {
+        setSelectedOrder(String(firstValid.id));
+      }
     }
-  }, [orders, selectedOrder]);
+  }, [orders, initialOrderId, selectedOrder]);
 
   // Fetch + poll every 3 seconds
   useEffect(() => {
-    if (!selectedOrder) return;
+    if (!selectedOrder || selectedOrder === "undefined" || selectedOrder === "null") {
+      setMessages([]);
+      return;
+    }
     let cancelled = false;
 
     const load = async () => {
@@ -57,7 +69,7 @@ export default function ChatPanel({ role, orders, title = "Order Chat" }) {
   const handleSend = async (e) => {
     e.preventDefault();
     const body = text.trim();
-    if (!selectedOrder || !body || sending) return;
+    if (!selectedOrder || selectedOrder === "undefined" || !body || sending) return;
     setSending(true);
     try {
       const res = await api.sendChatMessage(selectedOrder, body);
@@ -115,11 +127,13 @@ export default function ChatPanel({ role, orders, title = "Order Chat" }) {
           onChange={(e) => setSelectedOrder(e.target.value)}
         >
           <option value="">Select an order...</option>
-          {orders.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label || `Order #${o.id}`}
-            </option>
-          ))}
+          {(orders || [])
+            .filter((o) => o && o.id && String(o.id) !== "undefined" && String(o.id) !== "null")
+            .map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label || `Order #${o.id}`}
+              </option>
+            ))}
         </select>
       </div>
 

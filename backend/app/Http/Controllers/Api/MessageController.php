@@ -19,7 +19,7 @@ class MessageController extends Controller
     private function authorizeOrder(Request $request, Order $order): void
     {
         $user = $request->user();
-        $role = $user->role->value;
+        $role = $user->role instanceof \BackedEnum ? $user->role->value : (string) $user->role;
 
         if ($role === 'admin') {
             return;
@@ -37,8 +37,16 @@ class MessageController extends Controller
             return;
         }
 
-        if ($role === 'rider' && $order->rider_id && (int) $order->rider_id === (int) $user->id) {
-            return;
+        if ($role === 'rider') {
+            if ($order->rider_id && (int) $order->rider_id === (int) $user->id) {
+                return;
+            }
+            if ($user->riderProfile && $order->rider_id && (int) $order->rider_id === (int) $user->riderProfile->id) {
+                return;
+            }
+            if ($order->dispatchAttempts()->where('status', 'assigned')->where('winner_rider_id', $user->id)->exists()) {
+                return;
+            }
         }
 
         // Hide existence of orders the user is not part of
