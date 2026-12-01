@@ -1,3 +1,17 @@
+## Setup (local development)
+
+1. Copy the example environment file:
+   `cp .env.example .env` (or `Copy-Item .env.example .env` on Windows)
+2. Generate an app key:
+   `php artisan key:generate`
+3. Install dependencies & run migrations:
+   `composer install && npm install && php artisan migrate --seed`
+4. Start the server:
+   `php artisan serve`
+
+> **Note:** Production `.env` lives on the server only — never commit it. 
+> When adding a new env var, add it to `.env.example` first.
+
 # DashBite Backend
 
 Backend service para sa DashBite Food Delivery system. Sinusundan ang W2.01 tasks mula sa project plan.
