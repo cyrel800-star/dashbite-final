@@ -10,29 +10,16 @@ use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-<<<<<<< Updated upstream
-    /**
-     * Endpoint 1: User Login
-     * POST /api/auth/login
-     */
-
-    /**
-     * Register a new account.
-     * POST /api/auth/register
-     */
-=======
->>>>>>> Stashed changes
     public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'email' => 'required|string|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:8',
             'role' => 'required|string',
         ]);
 
-        // Strictly map the role
         $roleValue = strtolower(trim($validated['role']));
         
         if ($roleValue === 'rider') {
@@ -45,10 +32,7 @@ class LoginController extends Controller
             $roleEnum = \App\Enums\UserRole::Customer;
             $status = \App\Enums\AccountStatus::Approved;
         } else {
-            return response()->json([
-                'error' => 'INVALID_ROLE',
-                'message' => 'Invalid role selected.',
-            ], 422);
+            return response()->json(['error' => 'INVALID_ROLE', 'message' => 'Invalid role selected.'], 422);
         }
 
         $user = \App\Models\User::create([
@@ -60,9 +44,6 @@ class LoginController extends Controller
             'account_status' => $status,
         ]);
 
-<<<<<<< Updated upstream
-        // IDINAGDAG: Magpadala ng Welcome Notification
-=======
         // CREATE RESTAURANT PROFILE IF ROLE IS RESTAURANT
         if ($roleEnum === \App\Enums\UserRole::Restaurant) {
             $restaurant = \App\Models\Restaurant::create([
@@ -81,7 +62,6 @@ class LoginController extends Controller
             $user->update(['restaurant_id' => $restaurant->id]);
         }
 
->>>>>>> Stashed changes
         $user->notify(new \App\Notifications\WelcomeNotification());
 
         return response()->json([
