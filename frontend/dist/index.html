@@ -7,8 +7,18 @@
     <meta name="description" content="DashBite frontend preview for the v1.0 core data model and API contract.">
     <link rel="icon" href="./assets/build/logo-DqeUHAVl.svg" type="image/svg+xml">
     <title>DashBite | Your favorite food, delivered fast</title>
-    <script type="module" crossorigin src="./assets/build/index-DoYrwziw.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/build/index-CYYlhsPQ.css">
+    
+    <script>
+      try {
+        // ✅ GAMITIN ANG TAMANG KEY
+        const prefs = JSON.parse(localStorage.getItem("dashbite.local.preferences") || "{}");
+        document.documentElement.dataset.theme = prefs.darkMode ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/build/index-DETVa74h.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/build/index-HNlwai4b.css">
   </head>
   <body>
     <div id="root"></div>
