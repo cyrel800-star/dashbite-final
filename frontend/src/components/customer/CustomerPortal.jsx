@@ -253,7 +253,7 @@ export default function CustomerPortal(props) {
     }
   }, [selectedRestaurant]);
 
-  const openRestaurant = async (restaurant) => {
+    const openRestaurant = async (restaurant) => {
     setSelectedRestaurant(restaurant);
     submittingRef.current = false;
     setCart({});
@@ -266,7 +266,9 @@ export default function CustomerPortal(props) {
       const res = await api.getMenu(restaurant.id, true);
       const items = (res?.data || []).map((item, idx) => ({
         ...item,
-        image: RESTAURANT_IMAGES[idx % RESTAURANT_IMAGES.length],
+        // ✅ GAMITIN ANG TOTOONG IMAGE MULA DATABASE KUNG MERON
+        // Kung wala, doon lang gagamit ng hardcoded fallback
+        image: item.image_url || RESTAURANT_IMAGES[idx % RESTAURANT_IMAGES.length],
       }));
       setMenu(items);
     } catch (err) {

@@ -14,12 +14,10 @@ function getInitialApiBase() {
   const requestedBase = new URLSearchParams(window.location.search).get("api");
   const savedBase = window.localStorage.getItem("dashbite.apiBase");
   
-  // Auto-detect local development
   if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
     return (requestedBase || savedBase || "http://127.0.0.1:8000/api").trim().replace(/\/+$/, "");
   }
 
-  // Default for production (relative /api)
   return (requestedBase || savedBase || "/api").trim().replace(/\/+$/, "") || "/api";
 }
 
@@ -35,23 +33,29 @@ export function setAuthToken(token) {
   }
 }
 
-export async function request(path, { method = "GET", body } = {}) {
+// ✅ IDINAGDAG ANG isFormData PARAMETER
+export async function request(path, { method = "GET", body, isFormData = false } = {}) {
   const token = getAuthToken();
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${apiBase}${normalizedPath}`;
 
   const headers = {
     Accept: "application/json",
-    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+
+  // ✅ KUNG HINDI FORMDATA, LAGYAN NG JSON HEADER
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
 
   let response;
   try {
     response = await window.fetch(url, {
       method,
       headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      // ✅ KUNG FORMDATA, DERETSO IPASA. KUNG HINDI, I-STRINGIFY
+      ...(body !== undefined ? { body: isFormData ? body : JSON.stringify(body) } : {}),
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Network request failed.";
@@ -77,9 +81,18 @@ export async function request(path, { method = "GET", body } = {}) {
   }
 
   if (!response.ok) {
-    throw new ApiError(data?.message || `Request failed with HTTP ${response.status}.`, {
+    let errorMessage = data?.message || `Request failed with HTTP ${response.status}.`;
+    
+    if (data?.errors) {
+      const firstField = Object.keys(data.errors)[0];
+      if (firstField && data.errors[firstField]?.length > 0) {
+        errorMessage = data.errors[firstField][0];
+      }
+    }
+    
+    throw new ApiError(errorMessage, {
       status: response.status,
-      code: data?.error || (response.status === 401 ? "INVALID_CREDENTIALS" : "HTTP_ERROR"),
+      code: data?.error || (response.status === 401 ? "INVALID_CREDENTIALS" : "VALIDATION_ERROR"),
       details: data,
     });
   }
@@ -89,8 +102,7 @@ export async function request(path, { method = "GET", body } = {}) {
 
 export const api = Object.freeze({
   // Auth
-    // AI Recommendation
-      chatWithAI(message) {
+  chatWithAI(message) {
     return request("/ai/chat", { method: "POST", body: { message } });
   },
   getAIRecommendation(restaurantId) {
@@ -120,7 +132,7 @@ export const api = Object.freeze({
   me() {
     return request("/auth/me");
   },
-    getNotifications() {
+  getNotifications() {
     return request("/notifications");
   },
   markNotificationRead(id) {
@@ -129,7 +141,6 @@ export const api = Object.freeze({
   markAllNotificationsRead() {
     return request("/notifications/read-all", { method: "POST" });
   },
-
 
   // Catalog
   getRestaurants() {
@@ -181,6 +192,16 @@ export const api = Object.freeze({
   getRestaurantMenu() {
     return request("/restaurant/menu");
   },
+  
+  // ✅ BAGONG METHODS PARA SA FORMDATA
+  addMenuItemWithImage(formData) {
+    return request("/restaurant/menu/items", { method: "POST", body: formData, isFormData: true });
+  },
+  updateMenuItemWithImage(id, formData) {
+    return request(`/restaurant/menu/items/${id}`, { method: "POST", body: formData, isFormData: true });
+  },
+  // ---------------------------------
+
   addMenuItem(payload) {
     return request("/restaurant/menu/items", { method: "POST", body: payload });
   },

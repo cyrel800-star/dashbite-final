@@ -5,20 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class RestaurantMenuController extends Controller
 {
-    /**
-     * Get the authenticated restaurant's own menu.
-     * Protected: auth:sanctum, role:restaurant, approved.
-     */
     private function ownRestaurantId(Request $request): int
     {
         $restaurantId = $request->user()->restaurant_id;
-
         abort_if($restaurantId === null, 403, 'No restaurant linked to this account.');
-
         return $restaurantId;
     }
 
@@ -43,7 +37,15 @@ class RestaurantMenuController extends Controller
             'description'  => ['nullable', 'string'],
             'price'        => ['required', 'numeric', 'min:0.01'],
             'is_available' => ['boolean'],
+            'image_file'   => ['nullable', 'image', 'max:10240'], // ✅ Max 10MB
         ]);
+
+        $imageUrl = null;
+        if ($request->hasFile('image_file')) {
+            // ✅ I-SAVE SA STORAGE FOLDER
+            $path = $request->file('image_file')->store('menus', 'public');
+            $imageUrl = url('storage/' . $path); // Gawing absolute URL
+        }
 
         $item = MenuItem::create([
             'restaurant_id' => $restaurantId,
@@ -51,6 +53,7 @@ class RestaurantMenuController extends Controller
             'description'   => $data['description'] ?? null,
             'price'         => $data['price'],
             'is_available'  => $data['is_available'] ?? true,
+            'image_url'     => $imageUrl, // ✅ I-save ang URL sa DB
         ]);
 
         return response()->json(['data' => $item], 201);
@@ -59,7 +62,6 @@ class RestaurantMenuController extends Controller
     public function update(Request $request, int $id)
     {
         $restaurantId = $this->ownRestaurantId($request);
-
         $item = MenuItem::where('restaurant_id', $restaurantId)->find($id);
 
         if (! $item) {
@@ -71,17 +73,27 @@ class RestaurantMenuController extends Controller
             'description'  => ['sometimes', 'nullable', 'string'],
             'price'        => ['sometimes', 'numeric', 'min:0.01'],
             'is_available' => ['sometimes', 'boolean'],
+            'image_file'   => ['nullable', 'image', 'max:10240'], // ✅ Max 10MB
         ]);
 
-        $item->update($data);
+        if ($request->hasFile('image_file')) {
+            // ✅ I-DELETE ANG LUMANG IMAGE KUNG MERON
+            if ($item->image_url) {
+                $oldPath = str_replace(url('storage/'), '', $item->image_url);
+                Storage::disk('public')->delete($oldPath);
+            }
+            // ✅ I-SAVE ANG BAGONG IMAGE
+            $path = $request->file('image_file')->store('menus', 'public');
+            $data['image_url'] = url('storage/' . $path);
+        }
 
+        $item->update($data);
         return response()->json(['data' => $item->fresh()]);
     }
 
     public function toggleAvailability(Request $request, int $id)
     {
         $restaurantId = $this->ownRestaurantId($request);
-
         $item = MenuItem::where('restaurant_id', $restaurantId)->find($id);
 
         if (! $item) {
@@ -92,24 +104,25 @@ class RestaurantMenuController extends Controller
 
         return response()->json([
             'data'    => $item->fresh(),
-            'message' => $item->is_available
-                ? 'Item marked as available.'
-                : 'Item marked as out of stock.',
+            'message' => $item->is_available ? 'Item marked as available.' : 'Item marked as out of stock.',
         ]);
     }
 
     public function destroy(Request $request, int $id)
     {
         $restaurantId = $this->ownRestaurantId($request);
-
         $item = MenuItem::where('restaurant_id', $restaurantId)->find($id);
 
         if (! $item) {
             return response()->json(['error' => 'menu_item_not_found'], 404);
         }
 
-        $item->delete();
+        if ($item->image_url) {
+            $oldPath = str_replace(url('storage/'), '', $item->image_url);
+            Storage::disk('public')->delete($oldPath);
+        }
 
+        $item->delete();
         return response()->json(['message' => 'Menu item deleted.']);
     }
 }

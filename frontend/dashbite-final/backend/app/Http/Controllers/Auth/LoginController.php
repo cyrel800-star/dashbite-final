@@ -11,15 +11,10 @@ use Illuminate\Support\Facades\Hash;
 class LoginController extends Controller
 {
     /**
-     * Endpoint 1: User Login
-     * POST /api/auth/login
-     */
-
-    /**
      * Register a new account.
      * POST /api/auth/register
      */
-        public function register(Request $request)
+    public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -56,6 +51,31 @@ class LoginController extends Controller
             'role' => $roleEnum,
             'account_status' => $status,
         ]);
+
+        // ✅ KUNG RESTAURANT, GUMAWA AGAD NG RESTAURANT PROFILE
+        if ($roleEnum === \App\Enums\UserRole::Restaurant) {
+            $restaurant = \App\Models\Restaurant::create([
+                'name' => $validated['name'] . "'s Restaurant", 
+                'address' => 'Please update address',
+                'phone' => $validated['phone'] ?? null,
+                'is_open' => false, 
+                'is_disabled' => false,
+                'service_boundary' => [
+                    'lat_center' => 14.5995,
+                    'lng_center' => 120.9842,
+                    'radius_km' => 5,
+                    'lat_min' => 14.5,
+                    'lat_max' => 14.7,
+                    'lng_min' => 120.9,
+                    'lng_max' => 121.0,
+                ],
+            ]);
+            
+            $user->update(['restaurant_id' => $restaurant->id]);
+        }
+
+        // Send Welcome Notification
+        $user->notify(new \App\Notifications\WelcomeNotification());
 
         return response()->json([
             'message' => 'Account created successfully.',
@@ -100,7 +120,7 @@ class LoginController extends Controller
             ], 403);
         }
 
-        // Issue token for approved and pending_approval accounts (pending is routed to waiting state)
+        // Issue token for approved and pending_approval accounts
         $token = $user->createToken('auth')->plainTextToken;
 
         return response()->json([

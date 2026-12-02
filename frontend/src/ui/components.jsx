@@ -648,7 +648,17 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
 
   return (
     <div className="top">
-      {/* ✅ KUNG GUEST, ANG HOME BUTTON ANG PINAKA-UNA (KALIWA) */}
+      {/* ✅ 1. HAMBURGER MENU BUTTON (KALIWA) */}
+      <button
+        className="ib menu-btn hide-on-mobile"
+        onClick={onMenu}
+        aria-label="Menu"
+        style={{ marginRight: "4px" }}
+      >
+        <Icon name="menu" />
+      </button>
+
+      {/* ✅ 2. GUEST BACK BUTTON (Kung Guest) */}
       {isGuest && (
         <button
           className="btn gh sm"
@@ -660,9 +670,9 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
         </button>
       )}
 
-      {/* ✅ ITAGO ANG SEARCH BAR KUNG GUEST PARA HINDI SIKSIKAN */}
+      {/* ✅ 3. SEARCH BAR (GITNA, NAKA-FLEX PARA SUMAPOT) */}
       {!isGuest && (
-        <label className="fld" style={{ marginRight: "auto" }}>
+        <label className="fld" style={{ flex: 1 }}> 
           <Icon name="search" size={18} />
           <input
             value={q}
@@ -672,17 +682,7 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
         </label>
       )}
 
-      {/* Ipapakita lang ang Menu button sa Desktop (para sa sidebar) */}
-      {!isGuest && (
-        <button
-          className="ib menu-btn hide-on-mobile"
-          onClick={onMenu}
-          aria-label="Menu"
-        >
-          <Icon name="menu" />
-        </button>
-      )}
-
+      {/* ✅ 4. NOTIFICATIONS (KANAN) */}
       {!isGuest && (
         <div style={{ position: "relative" }}>
           <button
@@ -834,7 +834,7 @@ export function PortalShell({
 
   const mobileNav = isGuest ? [] : nav;
 
-  return (
+    return (
     <div className="shell">
       <Sidebar
         nav={nav}
@@ -856,28 +856,16 @@ export function PortalShell({
           onMenu={() => setOpen(!open)}
           onProfile={() => go("profile")}
           isGuest={isGuest}
-          onSwitch={onSwitch} // <-- ITO ANG NAWALA KANINA, IDINAGDAG KO NA!
+          onSwitch={onSwitch}
         />
         {children}
       </main>
-
-      <nav className="mobile-tabs" aria-label="Main navigation">
-        {mobileNav.map(([key, icon, label, badge]) => (
-          <button
-            key={key}
-            className={key === view ? "on" : ""}
-            onClick={() => go(key)}
-            aria-current={key === view ? "page" : undefined}
-            aria-label={label}
-          >
-            <Icon name={icon} size={22} />
-            {badge && <span className="badge">{badge}</span>}
-          </button>
-        ))}
-      </nav>
+      
+      {/* ✅ WALA NANG MOBILE TABS DITO */}
     </div>
   );
 }
+
 
 // ============================================================
 // AUTH LAYOUT

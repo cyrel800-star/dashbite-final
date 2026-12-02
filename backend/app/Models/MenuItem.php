@@ -15,6 +15,7 @@ class MenuItem extends Model
         'description',
         'price',
         'is_available',
+        'image_url',
     ];
 
     protected $casts = [

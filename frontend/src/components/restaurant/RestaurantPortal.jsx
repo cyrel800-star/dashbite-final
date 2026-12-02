@@ -69,14 +69,14 @@ export default function RestaurantPortal(props) {
   const [replyText, setReplyText] = useState("");
 
   // Load menu and orders from backend
-  const loadMenu = async () => {
+        const loadMenu = async () => {
     setLoadingMenu(true);
     try {
       const res = await api.getRestaurantMenu();
-      const items = (res?.data || []).map((item, idx) => ({
+      const items = (res?.data || []).map((item) => ({
         ...item,
         available: item.is_available,
-        image: RESTAURANT_IMAGES[idx % RESTAURANT_IMAGES.length],
+        image: item.image_url || "https://placehold.co/400x300/e2e8f0/64748b?text=No+Image",
       }));
       setMenu(items);
     } catch (err) {
@@ -108,19 +108,24 @@ export default function RestaurantPortal(props) {
   }, []);
 
   // Menu item actions
-  const startAdd = () => {
-    setForm({ name: "", price: "", category: "Burgers", image: "", available: true });
+    const startAdd = () => {
+    setForm({ name: "", price: "", category: "Burgers", image: "", imageFile: null, available: true });
     setFormError("");
     setEditor("new");
   };
 
-  const startEdit = (item) => {
-    setForm({ ...item, price: String(item.price) });
+      const startEdit = (item) => {
+    setForm({ 
+      ...item, 
+      price: String(item.price),
+      image: item.image_url || item.image || "", // ✅ Image URL galing DB
+      imageFile: null // ✅ Reset file input (kung may bago, doon lang mag-a-upload)
+    });
     setFormError("");
     setEditor(item.id);
   };
 
-  const saveItem = async (event) => {
+          const saveItem = async (event) => {
     event.preventDefault();
     const name = form.name.trim();
     const price = Number(form.price);
@@ -128,20 +133,24 @@ export default function RestaurantPortal(props) {
     if (!Number.isFinite(price) || price <= 0) return setFormError("Enter a valid price greater than zero.");
 
     try {
+      // ✅ GUMAWA NG FORMDATA
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("price", price);
+      formData.append("description", form.category);
+      
+      // ✅ ISAMA ANG TOTOONG FILE KUNG MERON
+      if (form.imageFile) {
+        formData.append("image_file", form.imageFile);
+      }
+
       if (editor === "new") {
-        await api.addMenuItem({
-          name,
-          price,
-          description: form.category,
-          is_available: true,
-        });
+        formData.append("is_available", "1");
+        await api.addMenuItemWithImage(formData);
         toast("Food item created in database.");
       } else {
-        await api.updateMenuItem(editor, {
-          name,
-          price,
-          description: form.category,
-        });
+        formData.append("_method", "PUT"); // Trick para mag-update
+        await api.updateMenuItemWithImage(editor, formData);
         toast("Food item updated in database.");
       }
       setEditor(null);
@@ -173,18 +182,23 @@ export default function RestaurantPortal(props) {
     }
   };
 
-  const chooseImage = async (event) => {
+    const chooseImage = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    try {
-      const image = await readLocalImage(file);
-      setImageDraft(image);
-      setFormError("");
-    } catch (error) {
-      setFormError(error.message);
-    } finally {
-      event.target.value = "";
+
+    if (file.size > 10 * 1024 * 1024) {
+      setFormError("Image is too large. Maximum size is 10MB.");
+      return;
     }
+
+    // ✅ I-SAVE ANG TOTOONG FILE OBJECT
+    setForm((current) => ({ 
+      ...current, 
+      imageFile: file, 
+      image: URL.createObjectURL(file) // Pansamantalang preview
+    }));
+    setFormError("");
+    event.target.value = "";
   };
 
   // Order lifecycle actions
@@ -578,16 +592,27 @@ export default function RestaurantPortal(props) {
                 ))}
               </select>
             </label>
-            <label className="upload-field">
+                        <label className="upload-field">
               Food Image
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} />
+              {/* ✅ PINALITAN ANG onChange */}
+              <input type="file" accept="image/*" onChange={chooseImage} />
             </label>
-            {form.image && <Food src={form.image} alt="Selected food preview" className="upload-preview" />}
+            
+            {/* ✅ PREVIEW GAMIT ANG URL.createObjectURL */}
+            {form.image && (
+              <img 
+                src={form.image} 
+                alt="Preview" 
+                style={{ width: "100%", maxHeight: "200px", objectFit: "cover", borderRadius: "8px", marginBottom: "10px" }} 
+              />
+            )}
+            
             {formError && <div className="msg" role="alert">{formError}</div>}
             <button className="btn" type="submit">Save Menu Item to Database</button>
           </form>
         </div>
-      )}
+      )}cls
+      
 
       {/* Order details modal: show the full item list and customer information before restaurant action. */}
       {selectedOrder && (
@@ -752,14 +777,15 @@ export default function RestaurantPortal(props) {
         </div>
       )}
 
-      {imageDraft && (
+        {imageDraft && (
         <ImageAdjuster
           src={imageDraft}
           aspect={4 / 3}
           title="food image"
           onCancel={() => setImageDraft("")}
           onSave={(image) => {
-            setForm((current) => ({ ...current, image }));
+            // ✅ I-SAVE ANG BASE64 SA FORM
+            setForm((current) => ({ ...current, image })); 
             setImageDraft("");
           }}
           onError={setFormError}

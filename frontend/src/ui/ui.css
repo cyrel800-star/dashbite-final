@@ -135,12 +135,19 @@ svg{display:block;width:100%}
 .mobile-tabs{display:none}
 /* Dashboard column and sidebar breakpoints for tablet and phone widths. */
 @media(max-width:1100px){.two{grid-template-columns:1fr}}
-@media(max-width:860px){.hero,.auth{grid-template-columns:minmax(0,1fr)}.auth{min-height:100vh;min-height:100dvh}.auth .l{display:none}.auth .r{min-height:100vh;min-height:100dvh;padding:24px}.shell{grid-template-columns:minmax(0,1fr);padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}.side{position:fixed;left:10px;top:10px;bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(250px,calc(100vw - 20px));z-index:20;height:auto;transform:translateX(-120%);transition:.25s}.side.open{transform:none}.menu-btn{display:grid}.prof,.frm{grid-template-columns:1fr}.me>span:not(.av){display:none}.me{padding-right:5px}.ban .food{display:none}
-  .mobile-tabs{position:fixed;z-index:18;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--card);box-shadow:0 -6px 24px #00000012}
-  .mobile-tabs button{min-width:0;display:grid;justify-items:center;align-content:center;gap:4px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:var(--mu);font-size:10px;font-weight:600}
-  .mobile-tabs button .ui-icon{width:21px;height:21px}
-  .mobile-tabs button.on{color:var(--o);background:var(--ot)}
-  .mobile-tabs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:860px){
+  .hero,.auth{grid-template-columns:minmax(0,1fr)}
+  .auth{min-height:100vh;min-height:100dvh}
+  .auth .l{display:none}
+  .auth .r{min-height:100vh;min-height:100dvh;padding:24px}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:10px;top:10px;bottom:10px;width:min(250px,calc(100vw - 20px));z-index:1000;height:auto;transform:translateX(-120%);transition:.25s}
+  .side.open{transform:none}
+  .menu-btn{display:grid}
+  .prof,.frm{grid-template-columns:1fr}
+  .me>span:not(.av){display:none}
+  .me{padding-right:5px}
+  .ban .food{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -331,60 +338,6 @@ svg{display:block;width:100%}
   .notification-time { font-size: 11px !important; opacity: 0.7; margin-top: 2px; }
 }
 
-/* ============================================================ */
-/* CLEAN MOBILE FIXES                                           */
-/* ============================================================ */
-@media (max-width: 768px) {
-  .side, .menu-btn, .hide-on-mobile { 
-    display: none !important; 
-  }
-
-  .mobile-tabs {
-    display: flex !important;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    justify-content: space-around;
-    align-items: center;
-    background: var(--card);
-    border-top: 1px solid var(--ln);
-    padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
-    z-index: 999;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .mobile-tabs button {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: var(--mu); 
-    padding: 8px 0;
-    cursor: pointer;
-    transition: color 0.2s ease, transform 0.2s ease;
-  }
-
-  .mobile-tabs button.on {
-    color: var(--o); 
-    transform: scale(1.1);
-  }
-
-  .main {
-    padding-bottom: 140px !important; 
-    padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; 
-  }
-}
-
-@media (min-width: 769px) {
-  .mobile-tabs { 
-    display: none !important; 
-  }
-}
-
 /* List view styling */
 .rc {
   transition: all 0.2s ease;
@@ -496,4 +449,45 @@ svg{display:block;width:100%}
   50% { transform: scale(1); }
   75% { transform: scale(1.15); }
   100% { transform: scale(1); }
+}
+
+/* ✅ TINANGGAL ANG MOBILE TABS AT GINAWANG HAMBURGER DRAWER */
+@media (max-width: 860px) {
+  .menu-btn {
+    display: flex !important;
+  }
+  .side {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100vh !important;
+    width: 260px !important;
+    z-index: 9999 !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: flex !important;
+    border-radius: 0 20px 20px 0 !important;
+    box-shadow: none !important;
+  }
+  .side.open {
+    transform: translateX(0) !important;
+    box-shadow: 5px 0 30px rgba(0,0,0,0.5) !important;
+  }
+  .main {
+    padding-bottom: 20px !important;
+  }
+}
+/* Sa ui.css */
+.menu-btn { 
+  display: none; 
+  background: var(--ln) !important; /* Gawing gray background para pantay sa search bar */
+  box-shadow: none !important;
+}
+
+@media (max-width: 860px) {
+  .menu-btn {
+    display: flex !important; /* Ipapakita sa mobile */
+    align-items: center;
+    justify-content: center;
+  }
 }

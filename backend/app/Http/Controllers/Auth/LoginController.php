@@ -19,17 +19,16 @@ class LoginController extends Controller
      * Register a new account.
      * POST /api/auth/register
      */
-    public function register(Request $request)
+                public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'email' => 'required|string|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:8',
             'role' => 'required|string',
         ]);
 
-        // Strictly map the role
         $roleValue = strtolower(trim($validated['role']));
         
         if ($roleValue === 'rider') {
@@ -42,10 +41,7 @@ class LoginController extends Controller
             $roleEnum = \App\Enums\UserRole::Customer;
             $status = \App\Enums\AccountStatus::Approved;
         } else {
-            return response()->json([
-                'error' => 'INVALID_ROLE',
-                'message' => 'Invalid role selected.',
-            ], 422);
+            return response()->json(['error' => 'INVALID_ROLE', 'message' => 'Invalid role selected.'], 422);
         }
 
         $user = \App\Models\User::create([
@@ -57,7 +53,24 @@ class LoginController extends Controller
             'account_status' => $status,
         ]);
 
-        // IDINAGDAG: Magpadala ng Welcome Notification
+        // ✅ KUNG RESTAURANT, GUMAWA AGAD NG RESTAURANT PROFILE
+        if ($roleEnum === \App\Enums\UserRole::Restaurant) {
+            $restaurant = \App\Models\Restaurant::create([
+                'name' => $validated['name'] . "'s Restaurant", // Default name (pwede nilang palitan later)
+                'address' => 'Please update address', // Placeholder
+                'phone' => $validated['phone'] ?? null,
+                'is_open' => false, // Naka-close muna hanggang ma-approve
+                'is_disabled' => false,
+                'service_boundary' => [
+                    'lat_center' => 14.5995,
+                    'lng_center' => 120.9842,
+                    'radius_km' => 5,
+                ],
+            ]);
+            
+            $user->update(['restaurant_id' => $restaurant->id]);
+        }
+
         $user->notify(new \App\Notifications\WelcomeNotification());
 
         return response()->json([
