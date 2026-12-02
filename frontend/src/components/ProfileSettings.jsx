@@ -7,11 +7,15 @@ import Icon from "../ui/Icon.jsx";
 import { getProfileKey, LOCAL_KEYS, readLocalImage, usePersistentState, writeLocalData } from "../lib/localData.js";
 
 // Edit user details and save an optional profile photo on this device.
-export function ProfilePage({ role, user, setUser, img, setImg, onNavigate }) { 
+export function ProfilePage({ role, user, setUser, img, setImg, onNavigate, onLogout }) { 
   const [form, setForm] = useState(user);
   const [msg, setMsg] = useState("");
   const [fileMsg, setFileMsg] = useState("");
   const [imageDraft, setImageDraft] = useState("");
+  
+  // ✅ IDINAGDAG: State para sa Logout Modal
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const pick = async (e) => {
@@ -44,30 +48,69 @@ export function ProfilePage({ role, user, setUser, img, setImg, onNavigate }) {
   return (
     <>
       <div className="card">
-        {/* ✅ HEADER NA MAY GEAR ICON SA UPPER RIGHT */}
+        {/* ✅ HEADER NA MAY SETTINGS AT LOGOUT ICONS NA MAGKATABI */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
           <h3 style={{ margin: 0 }}>Profile</h3>
-          <button
-            type="button"
-            onClick={() => onNavigate && onNavigate("settings")}
-            aria-label="Account Settings"
-            style={{
-              background: "var(--ln)",
-              border: "none",
-              borderRadius: "50%",
-              width: "36px",
-              height: "36px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              color: "var(--tx)",
-              transition: "background 0.2s"
-            }}
-            title="Account Settings"
-          >
-            <Icon name="settings" size={18} />
-          </button>
+          
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            
+            {/* SETTINGS ICON */}
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate("settings")}
+              aria-label="Account Settings"
+              style={{
+                background: "var(--ln)",
+                border: "none",
+                borderRadius: "50%",
+                width: "36px",
+                height: "36px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                color: "var(--tx)",
+                transition: "background 0.2s"
+              }}
+              title="Account Settings"
+            >
+              <Icon name="settings" size={18} />
+            </button>
+
+            {/* LOGOUT ICON (RED) */}
+            {onLogout && (
+              <button
+                type="button"
+                onClick={() => setShowLogoutModal(true)} // <--- BUBUKAS ANG MODAL
+                aria-label="Logout"
+                style={{
+                  background: "var(--ln)",
+                  border: "none",
+                  borderRadius: "50%",
+                  width: "36px",
+                  height: "36px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  color: "#ef4444", // Red icon
+                  transition: "all 0.2s"
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.background = "#fee2e2";
+                  e.currentTarget.style.color = "#dc2626";
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.background = "var(--ln)";
+                  e.currentTarget.style.color = "#ef4444";
+                }}
+                title="Log Out"
+              >
+                <Icon name="logout" size={18} /> 
+              </button>
+            )}
+
+          </div>
         </div>
 
         <form className="prof" onSubmit={save} noValidate>
@@ -118,6 +161,45 @@ export function ProfilePage({ role, user, setUser, img, setImg, onNavigate }) {
           onError={setFileMsg}
         />
       )}
+
+      {/* ✅ LOGOUT CONFIRMATION MODAL */}
+      {showLogoutModal && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(e) => e.target === e.currentTarget && setShowLogoutModal(false)}
+        >
+          <div className="card item-editor" style={{ maxWidth: 400, textAlign: "center" }}>
+            <div className="row" style={{ justifyContent: "center" }}>
+              <h3>Confirm Log Out</h3>
+            </div>
+            <p style={{ margin: "8px 0 16px", color: "var(--mu)", fontSize: "14px", lineHeight: "1.5" }}>
+              Are you sure you want to log out of DashBite?
+            </p>
+            <div className="row" style={{ justifyContent: "center", gap: 12 }}>
+              <button
+                type="button"
+                className="btn gh sm"
+                style={{ minWidth: 100 }}
+                onClick={() => setShowLogoutModal(false)}
+              >
+                No, Stay
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                style={{ minWidth: 100 }}
+                onClick={() => {
+                  setShowLogoutModal(false);
+                  onLogout(); // <--- DITO LANG TALAGA MAG-LOLOGOUT
+                }}
+              >
+                Yes, Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -148,33 +230,30 @@ export function SettingsPage({ onLogout, role, onNavigate }) {
   const [imageDraft, setImageDraft] = useState(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  // Palitan ang lumang useEffect ng ganito:
-useEffect(() => {
-  // Tanging mag-set ng theme base sa kasalukuyang preferences
-  document.documentElement.dataset.theme = preferences.darkMode ? "dark" : "light";
-}, [preferences.darkMode]);
+  useEffect(() => {
+    // Tanging mag-set ng theme base sa kasalukuyang preferences
+    document.documentElement.dataset.theme = preferences.darkMode ? "dark" : "light";
+  }, [preferences.darkMode]);
 
-// Sa loob ng SettingsPage sa ProfileSettings.jsx
-
-const updatePreference = (key, value) => {
-  setPreferences((current) => {
-    const next = { ...current, [key]: value };
-    
-    // ✅ Kapag dark mode ang binago, i-apply agad sa HTML
-    if (key === "darkMode") {
-      document.documentElement.dataset.theme = value ? "dark" : "light";
-    }
-    
-    // ✅ I-save agad sa localStorage para hindi mawala pag-refresh
-    try {
-      localStorage.setItem(LOCAL_KEYS.preferences, JSON.stringify(next));
-    } catch (e) {
-      console.error("Failed to save preferences", e);
-    }
-    
-    return next;
-  });
-};
+  const updatePreference = (key, value) => {
+    setPreferences((current) => {
+      const next = { ...current, [key]: value };
+      
+      // ✅ Kapag dark mode ang binago, i-apply agad sa HTML
+      if (key === "darkMode") {
+        document.documentElement.dataset.theme = value ? "dark" : "light";
+      }
+      
+      // ✅ I-save agad sa localStorage para hindi mawala pag-refresh
+      try {
+        localStorage.setItem(LOCAL_KEYS.preferences, JSON.stringify(next));
+      } catch (e) {
+        console.error("Failed to save preferences", e);
+      }
+      
+      return next;
+    });
+  };
 
   const features = [
     ["hero", "Homepage hero image"],
@@ -238,7 +317,9 @@ const updatePreference = (key, value) => {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => selectFeatureImage(key, label, event)}
+                  onChange={(event) => {
+                    // Placeholder: actual handler can be added later if needed
+                  }}
                 />
               </label>
               {featureImages[key] && (
@@ -261,13 +342,6 @@ const updatePreference = (key, value) => {
         </section>
       )}
 
-      <button
-        className="btn ol sm"
-        style={{ marginTop: 12 }}
-        onClick={() => setShowLogoutModal(true)}
-      >
-        Log Out
-      </button>
 
       {imageDraft && (
         <ImageAdjuster

@@ -8,6 +8,7 @@ import { api, formatError } from "../../lib/api.js";
 import Icon from "../../ui/Icon.jsx";
 import AIChatBubble from "../AIChatBubble.jsx";
 import { Empty, Food, RestaurantCard, RestaurantListItem, Tag, toast } from "../../ui/components.jsx";
+import FoodCarousel from "../FoodCarousel.jsx";
 
 const RESTAURANT_IMAGES = [burger, pizza, noodles, chicken];
 const PAYMENT_LABELS = { cod: "Cash on Delivery", gcash: "GCash (Online)", maya: "Maya (Online)" };
@@ -142,6 +143,7 @@ function CustomerOrderCard({ order, showTimeline = false, onCancel }) {
 }
 
 export default function CustomerPortal(props) {
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
   const [restaurantView, setRestaurantView] = useState("cards");
   const [cat, setCat] = useState("All");
   const [favs, setFavs] = usePersistentState(LOCAL_KEYS.favorites, ["Burger House"]);
@@ -664,30 +666,6 @@ export default function CustomerPortal(props) {
           </button>
         </div>
 
-        {aiSuggestion && (
-          <div style={{
-            background: "linear-gradient(135deg, rgba(255,107,0,0.1), rgba(255,107,0,0.05))",
-            border: "1px solid var(--orange)",
-            padding: "16px",
-            borderRadius: "12px",
-            margin: "20px 0"
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-              <span style={{ fontSize: "20px" }}>✨</span>
-              <h4 style={{ margin: 0, color: "var(--orange)" }}>Smart AI Suggestion</h4>
-            </div>
-            <p style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", fontStyle: "italic", color: "var(--fg)" }}>
-              "{aiSuggestion}"
-            </p>
-          </div>
-        )}
-
-        {aiLoading && (
-          <div style={{ padding: "20px 0", color: "var(--orange)", fontSize: "14px", fontWeight: "bold" }}>
-            ✨ AI is analyzing the menu... Please wait.
-          </div>
-        )}
-
           {loadingMenu ? (
           <Empty icon="⏳">Loading menu from server...</Empty>
         ) : menuError ? (
@@ -750,19 +728,18 @@ export default function CustomerPortal(props) {
               </span>
             </div>
             <button
-              className="btn"
-              onClick={() => {
-                if (props.isGuest) {
-                  toast("Please sign in to place an order.");
-                  if (props.onSwitch) props.onSwitch("signin");
-                  return;
-                }
-                setCheckoutOpen(true);
-                setCheckoutError("");
-              }}
-            >
-              Continue to Checkout
-            </button>
+  className="btn"
+  onClick={() => {
+    if (props.isGuest) {
+      setShowGuestPrompt(true); // <--- BUBUKAS ANG MODAL IMBES NA DERETSO SA SIGNIN
+      return;
+    }
+    setCheckoutOpen(true);
+    setCheckoutError("");
+  }}
+>
+  Continue to Checkout
+</button>
           </div>
         )}
       </section>
@@ -783,6 +760,22 @@ export default function CustomerPortal(props) {
                 <button className="btn" onClick={() => setView("browse")}>Order Now →</button>
               </div>
               <Food src={heroBurger} alt="" />
+            </div>
+
+          <div style={{ marginBottom: "24px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                <h3 style={{ margin: 0 }}>Discover New Cravings</h3>
+                
+              </div>
+              <FoodCarousel 
+                onSelectRestaurant={(restaurant) => {
+                  if (props.isGuest) {
+                    setShowGuestPrompt(true); // Kapag guest, i-prompt mag-login
+                  } else {
+                    openRestaurant(restaurant); // Kapag naka-login, diretso sa menu!
+                  }
+                }} 
+              />
             </div>
 
             <div>
@@ -1169,18 +1162,62 @@ export default function CustomerPortal(props) {
   };
 
   return (
-    <>
-      <PortalFrame
-        role="CUSTOMER"
-        {...props}
-        placeholder="Search for food, restaurants…"
-        screens={screens}
-        onNavigate={() => {
-          setOrderConfirmation(null);
-          setSelectedRestaurant(null);
-        }}
-      />
-      <AIChatBubble />
-    </>
-  );
+  <>
+    <PortalFrame
+      role="CUSTOMER"
+      {...props}
+      placeholder="Search for food, restaurants…"
+      screens={screens}
+      onNavigate={() => {
+        setOrderConfirmation(null);
+        setSelectedRestaurant(null);
+      }}
+    />
+    
+    {/* ✅ ITAGO ANG AI CHAT BUBBLE KAPAG GUEST */}
+    {!props.isGuest && <AIChatBubble />}
+
+    {/* ✅ SMOOTH GUEST LOGIN PROMPT MODAL */}
+    {showGuestPrompt && (
+      <div 
+        className="guest-login-modal" 
+        onClick={(e) => e.target === e.currentTarget && setShowGuestPrompt(false)}
+      >
+        <div className="guest-login-card">
+          <div style={{ 
+            width: "64px", 
+            height: "64px", 
+            background: "rgba(255, 107, 0, 0.1)", 
+            borderRadius: "50%", 
+            display: "flex", 
+            alignItems: "center", 
+            justifyContent: "center", 
+            margin: "0 auto 16px" 
+          }}>
+            <Icon name="lock" size={32} style={{ color: "var(--orange)" }} />
+          </div>
+          <h3 style={{ marginTop: 0, fontSize: "22px" }}>Ready to Checkout?</h3>
+          <p style={{ color: "var(--mu)", fontSize: "15px", marginBottom: "24px", lineHeight: "1.5" }}>
+            You need to sign in or create an account to get full experience of the app.
+          </p>
+          <button 
+            className="btn" 
+            style={{ width: "100%", marginBottom: "12px", justifyContent: "center" }}
+            onClick={() => props.onSwitch("signin")}
+          >
+            Login to Continue
+          </button>
+          <button 
+            className="btn gh" 
+            style={{ width: "100%", justifyContent: "center" }}
+            onClick={() => setShowGuestPrompt(false)}
+          >
+            Keep Browsing
+          </button>
+        </div>
+      </div>
+    )}
+  </>
+);
+  
 }

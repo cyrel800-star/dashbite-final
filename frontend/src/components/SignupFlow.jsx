@@ -42,14 +42,27 @@ export default function SignupFlow({ onSwitch }) {
   if (done) {
     return (
       <AuthLayout onSwitch={onSwitch}>
-        <section className="box signup-success" aria-labelledby="signup-success-title">
-          <span className="confirmation-icon" aria-hidden="true"><Icon name="check" size={28} /></span>
-          <h2 id="signup-success-title">{f.role === "CUSTOMER" ? "Sign-up complete" : "Application submitted"}</h2>
-          <p className="signup-success-message" role="status">{done}</p>
-          <button type="button" className="btn" style={{ justifyContent: "center" }} onClick={() => onSwitch("signin")}>Go to Sign In →</button>
-          <button type="button" className="or signup-home-button" onClick={() => onSwitch("home")}>Back to Home</button>
-        </section>
-      </AuthLayout>
+  <section className="box signup-success" aria-labelledby="signup-success-title">
+    <span className="confirmation-icon" aria-hidden="true"><Icon name="check" size={28} /></span>
+    <h2 id="signup-success-title">{f.role === "CUSTOMER" ? "Sign-up complete" : "Application submitted"}</h2>
+    <p className="signup-success-message" role="status">{done}</p>
+    
+    <button type="button" className="btn" style={{ justifyContent: "center" }} onClick={() => onSwitch("signin")}>Go to Sign In</button>
+    
+    <div style={{ display: "flex", justifyContent: "center", marginTop: "16px" }}>
+      <button 
+        type="button" 
+        className="ib" 
+        onClick={() => onSwitch("home")}
+        aria-label="Back to Home"
+      >
+        <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}>
+          <Icon name="arrow" size={20} />
+        </span>
+      </button>
+    </div>
+  </section>
+</AuthLayout>
     );
   }
   
@@ -66,8 +79,8 @@ export default function SignupFlow({ onSwitch }) {
         <Field icon="🏪"><select value={f.role} onChange={set("role")}><option value="">Select Role</option><option value="CUSTOMER">Customer</option><option value="RESTAURANT">Restaurant</option><option value="RIDER">Rider</option></select></Field>
         <small style={{ color: "var(--mu)", textAlign: "right" }}>Restaurant owners will need to provide restaurant details.</small>
         <div className={`msg ${done ? "ok" : ""}`} role="alert">{done || error}</div>
-        <button className="btn" style={{ justifyContent: "center" }}>Sign Up →</button>
-        <p>Already have an account? <button type="button" className="or" style={{ background: "none", border: 0, fontWeight: 700 }} onClick={() => onSwitch("signin")}>Sign In →</button></p>
+        <button className="btn" style={{ justifyContent: "center" }}>Sign Up</button>
+        <p>Already have an account? <button type="button" className="or" style={{ background: "none", border: 0, fontWeight: 700 }} onClick={() => onSwitch("signin")}>Sign In </button></p>
       </form>
     </AuthLayout>
   );

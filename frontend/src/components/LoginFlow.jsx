@@ -21,7 +21,7 @@ function detectRoleFromEmail(email = "") {
 }
 
 const GoogleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48" style={{ marginRight: '10px' }}>
+  <svg width="18" height="18" viewBox="0 0 48 48">
     <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
     <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
     <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
@@ -75,8 +75,6 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
     setResetLoading(true);
     setResetMsg("");
     try {
-      // Backend expects: email, otp (or token), password, password_confirmation
-      // We use the OTP as the token for this flow
       await api.resetPassword({ 
         email: resetEmail, 
         token: resetOtp, 
@@ -164,7 +162,6 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
     <AuthLayout onSwitch={onSwitch}>
       <form className="box login-box" onSubmit={handleCredentialsSubmit} noValidate>
         <div className="login-topline">
-          <button type="button" className="ib login-back" onClick={() => onSwitch("home")} aria-label="Back"><Icon name="arrow" size={18} /></button>
           <Logo />
         </div>
         
@@ -189,7 +186,7 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
             <input type="email" value={form.email} onChange={(event) => {
                 const nextEmail = event.target.value;
                 setForm((prev) => ({ ...prev, email: nextEmail, role: detectRoleFromEmail(nextEmail) || prev.role }));
-              }} placeholder="customer@test.com" autoComplete="email" disabled={loading} />
+              }} placeholder="Email" autoComplete="email" disabled={loading} />
           </Field>
         </div>
 
@@ -215,7 +212,7 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
                   <p style={{ fontSize: "14px", color: "var(--mu)", marginBottom: 16 }}>Enter your email and we'll send you an OTP code to reset your password.</p>
                   <div className="login-field">
                     <span>Email address</span>
-                    <Field icon="✉️"><input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="customer@test.com" /></Field>
+                    <Field icon="✉️"><input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="" /></Field>
                   </div>
                   <div className="msg" role="alert">{resetMsg}</div>
                   <div className="row" style={{ marginTop: 16, justifyContent: "flex-end", gap: 10 }}>
@@ -228,7 +225,7 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
                   <p style={{ fontSize: "14px", color: "var(--mu)", marginBottom: 16 }}>Enter the 6-digit code sent to <b>{resetEmail}</b> and your new password.</p>
                   <div className="login-field">
                     <span>6-Digit Code</span>
-                    <Field icon="🔑"><input type="text" value={resetOtp} onChange={(e) => setResetOtp(e.target.value)} placeholder="123456" maxLength={6} /></Field>
+                    <Field icon="🔑"><input type="text" value={resetOtp} onChange={(e) => setResetOtp(e.target.value)} placeholder="" maxLength={6} /></Field>
                   </div>
                   <div className="login-field" style={{ marginTop: 10 }}>
                     <span>New Password</span>
@@ -248,52 +245,58 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
         <div className="msg" role="alert">{error}</div>
         
         <button className="btn login-submit" disabled={loading}>
-          {loading ? "Processing..." : loginMethod === "password" ? "Sign In" : "Send Login Code"} <Icon name="arrow" size={18} />
+          {loading ? "Processing..." : loginMethod === "password" ? "Sign In" : "Send Login Code"}
         </button>
         
         <p className="login-signup">New to DashBite? <button type="button" className="or" onClick={() => onSwitch("signup")}>Create an account</button></p>
         
-        {/* GOOGLE LOGIN - INILIPAT SA PINAKA IBABA */}
+        {/* GOOGLE LOGIN - MAALIWALAS NA ALIGNMENT */}
         <div style={{ display: "flex", alignItems: "center", margin: "20px 0" }}>
           <div style={{ flex: 1, height: "1px", backgroundColor: "#e0e0e0" }}></div>
           <span style={{ padding: "0 10px", color: "#888", fontSize: "14px" }}>or</span>
           <div style={{ flex: 1, height: "1px", backgroundColor: "#e0e0e0" }}></div>
         </div>
 
-                <button
-          type="button"
-          onClick={handleGoogleLogin}
-          style={{
-            display: "flex", 
-            alignItems: "center", 
-            justifyContent: "center", 
-            gap: "12px", // Distansya ng logo at text
-            width: "100%",
-            padding: "12px", 
-            backgroundColor: "transparent", 
-            color: "inherit", 
-            border: "1px solid #444", 
-            borderRadius: "8px", 
-            fontSize: "15px", 
-            fontWeight: "500", 
-            cursor: "pointer",
-            marginBottom: "8px", 
-            transition: "background-color 0.2s"
-          }}
-          onMouseOver={(e) => e.currentTarget.style.backgroundColor = "rgba(255, 255, 255, 0.1)"}
-          onMouseOut={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-        >
-          {/* Gumamit ng flex container para magkatabi sila nang maayos */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <GoogleIcon /> 
-            <span>Continue with Google</span>
-          </div>
-        </button>
-        
-        <p style={{ fontSize: "11px", color: "#888", textAlign: "center", marginTop: "8px" }}>
-          (For Customers only. Riders and Restaurants must use Email/Password.)
-        </p>
-
+        <button
+  type="button"
+  onClick={handleGoogleLogin}
+  style={{
+    display: "flex", 
+    alignItems: "center", 
+    justifyContent: "flex-start", // <--- ITO ANG MAGPAPAKALIWA SA BUONG NILALAMAN
+    paddingLeft: "24px",          // <--- DISTANSYA MULA SA KALIWANG GILID NG BOX
+    paddingRight: "12px",
+    paddingTop: "10px",
+    paddingBottom: "10px",
+    width: "100%",
+    backgroundColor: "var(--card, #ffffff)", 
+    color: "var(--ink, #333333)", 
+    border: "1px solid var(--line, #cccccc)", 
+    borderRadius: "8px", 
+    cursor: "pointer",
+    marginBottom: "8px", 
+    transition: "background-color 0.2s, border-color 0.2s",
+    boxSizing: "border-box" // <--- SIGURADONG HINDI LALAKI ANG BOX PAG NILAGYAN NG PADDING
+  }}
+  onMouseOver={(e) => {
+    e.currentTarget.style.backgroundColor = "var(--bg, #f5f5f5)";
+  }}
+  onMouseOut={(e) => {
+    e.currentTarget.style.backgroundColor = "var(--card, #ffffff)";
+  }}
+>
+  <GoogleIcon /> 
+  {/* ITO ANG MAG-URONG SA TEXT PAKALIWA, HINDI ANG LOGO */}
+  <span style={{ 
+    fontSize: "14px", 
+    fontWeight: "500", 
+    whiteSpace: "nowrap",
+    marginLeft: "-40px",
+    marginRight: "100px" // <--- BABALIK ANG TEXT PAKALIWA
+  }}>
+    Continue with Google
+  </span>
+</button>
       </form>
     </AuthLayout>
   );
@@ -358,7 +361,6 @@ function Otp({ email, onBack, onVerified }) {
 
   return (
     <form className="box" onSubmit={submit} noValidate>
-      <button type="button" className="ib" onClick={onBack} aria-label="Back"><Icon name="arrow" size={18} /></button>
       <h2>Enter Login Code</h2>
       <p>We’ve sent a 6-digit code to <b>{email}</b>.</p>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 12 }}>
@@ -374,7 +376,7 @@ function Otp({ email, onBack, onVerified }) {
       </div>
       <div className="msg" role="alert" style={{ textAlign: "center" }}>{error}</div>
       <button className="btn login-submit" type="submit" disabled={loading}>
-        {loading ? "Verifying..." : "Verify & Sign In"} <Icon name="arrow" size={18} />
+        {loading ? "Verifying..." : "Verify & Sign In"}
       </button>
       <p style={{ textAlign: "center", marginTop: "15px" }}>
         🕒 <b className="or">00:{String(secs).padStart(2, "0")}</b>{" "}

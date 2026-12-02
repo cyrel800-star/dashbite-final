@@ -50,4 +50,5 @@ export const NAV = {
     ["logs", "receipt", "System Logs"],
     ["profile", "user", "Profile"],
   ],
+  
 };

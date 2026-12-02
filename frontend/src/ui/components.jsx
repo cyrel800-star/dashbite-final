@@ -141,15 +141,27 @@ export function RestaurantCard({ r, fav, onFav, onViewMenu = () => toast("Sign i
       onClick={onViewMenu} 
       style={{ cursor: "pointer", display: "flex", flexDirection: "column" }}
     >
-      <div style={{ position: "relative" }}>
+      <div style={{ position: "relative", overflow: "hidden" }}>
         <Food src={r.img} alt={r.name} style={{ minHeight: 130, borderRadius: 0, flexShrink: 0 }} />
         <button
           className="fav"
           onClick={(e) => { e.stopPropagation(); onFav(r.name); }}
           aria-label={`Favorite ${r.name}`}
           aria-pressed={fav}
+          style={{
+            // ✅ ANIMATION STYLES
+            transition: "transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s",
+            transform: fav ? "scale(1.1)" : "scale(1)",
+          }}
+          onMouseDown={(e) => e.currentTarget.style.transform = "scale(0.85)"} // Paliit pag pindot
+          onMouseUp={(e) => e.currentTarget.style.transform = fav ? "scale(1.1)" : "scale(1)"} // Laki ulit
+          onMouseLeave={(e) => e.currentTarget.style.transform = fav ? "scale(1.1)" : "scale(1)"} // Safe reset
         >
-          <Icon name="heart" size={18} className={fav ? "filled" : ""} />
+          <Icon name="heart" size={18} className={fav ? "filled" : ""} style={{ 
+            transition: "all 0.3s ease",
+            color: fav ? "#ff3b30" : "currentColor", // Magiging pula pag naka-fav
+            fill: fav ? "#ff3b30" : "none" 
+          }} />
         </button>
       </div>
       <div className="b" style={{ flexGrow: 1 }}>
@@ -179,9 +191,24 @@ export function RestaurantListItem({ r, fav, onFav, onViewMenu }) {
           onClick={(e) => { e.stopPropagation(); onFav(r.name); }}
           aria-label={`Favorite ${r.name}`}
           aria-pressed={fav}
-          style={{ top: 6, right: 6, width: 28, height: 28 }}
+          style={{ 
+            top: 6, 
+            right: 6, 
+            width: 28, 
+            height: 28,
+            // ✅ ANIMATION STYLES
+            transition: "transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+            transform: fav ? "scale(1.1)" : "scale(1)",
+          }}
+          onMouseDown={(e) => e.currentTarget.style.transform = "scale(0.85)"}
+          onMouseUp={(e) => e.currentTarget.style.transform = fav ? "scale(1.1)" : "scale(1)"}
+          onMouseLeave={(e) => e.currentTarget.style.transform = fav ? "scale(1.1)" : "scale(1)"}
         >
-          <Icon name="heart" size={14} className={fav ? "filled" : ""} />
+          <Icon name="heart" size={14} className={fav ? "filled" : ""} style={{ 
+            transition: "all 0.3s ease",
+            color: fav ? "#ff3b30" : "currentColor",
+            fill: fav ? "#ff3b30" : "none"
+          }} />
         </button>
       </div>
       <div className="b" style={{ padding: 0, gap: "4px" }}>
@@ -198,7 +225,7 @@ export function RestaurantListItem({ r, fav, onFav, onViewMenu }) {
 }
 
 // ============================================================
-// SIDEBAR — ✅ MAY hide-on-mobile na
+// SIDEBAR
 // ============================================================
 export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch }) {
   return (
@@ -208,8 +235,9 @@ export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch 
           if (isGuest && onSwitch) onSwitch("home");
           else setView("dash");
         }}
+        style={{ cursor: "pointer", marginBottom: 20 }}
       >
-        <Logo dark style={{ cursor: "pointer", marginBottom: 20 }} />
+        <Logo dark />
       </div>
 
       {nav.map(([key, icon, label, badge]) => (
@@ -226,37 +254,32 @@ export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch 
 
       {isGuest ? (
         <>
+          <span className="sp" style={{ flex: 1 }} />
+
           <div
             style={{
               padding: "16px",
               background: "rgba(255, 107, 0, 0.08)",
               border: "1px solid rgba(255, 107, 0, 0.2)",
               borderRadius: "12px",
-              marginTop: "20px",
+              marginBottom: "12px",
             }}
           >
-            <p
-              style={{
-                fontSize: "13px",
-                color: "#fff",
-                fontWeight: "bold",
-                marginBottom: "8px",
-              }}
-            >
+            <p style={{ fontSize: "13px", color: "#fff", fontWeight: "bold", marginBottom: "8px" }}>
               Want to place an order?
             </p>
-            <p
-              style={{
-                fontSize: "12px",
-                color: "var(--mu)",
-                marginBottom: "12px",
-                lineHeight: "1.4",
-              }}
-            >
+            <p style={{ fontSize: "12px", color: "var(--mu)", marginBottom: "12px", lineHeight: "1.4" }}>
               Create an account or sign in to track deliveries and save your favorites.
             </p>
             <button
               className="btn sm"
+              style={{ width: "100%", justifyContent: "center", marginBottom: "8px" }}
+              onClick={() => onSwitch("signin")}
+            >
+              Sign In
+            </button>
+            <button
+              className="btn gh sm"
               style={{ width: "100%", justifyContent: "center" }}
               onClick={() => onSwitch("signup")}
             >
@@ -264,36 +287,37 @@ export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch 
             </button>
           </div>
 
-          <span className="sp" />
           <button
-            onClick={() => onSwitch("signin")}
-            className="btn ol"
+            onClick={() => onSwitch("home")}
+            className="btn gh"
             style={{
               width: "100%",
               justifyContent: "center",
-              border: "1px solid var(--orange)",
-              color: "var(--orange)",
+              border: "1px solid var(--mu)",
+              color: "var(--mu)",
             }}
           >
-            <Icon name="user" size={19} />
-            Sign In
+            <Icon name="arrow" size={18} style={{ transform: "rotate(180deg)", marginRight: "8px" }} />
+            Back to Home
           </button>
         </>
       ) : (
         <span className="sp" />
       )}
 
-      <div className="ad">
-        Good Food
-        <br />
-        <span className="or">Faster Delivery</span>
-      </div>
+      {!isGuest && (
+        <div className="ad">
+          Good Food
+          <br />
+          <span className="or">Faster Delivery</span>
+        </div>
+      )}
     </aside>
   );
 }
 
 // ============================================================
-// PROFILE SETTINGS (may avatar, edit info, settings & logout)
+// PROFILE SETTINGS
 // ============================================================
 export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -394,7 +418,6 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
 
   return (
     <section className="card" style={{ maxWidth: "640px", margin: "0 auto" }}>
-      {/* PROFILE HEADER */}
       <div
         style={{
           display: "flex",
@@ -483,7 +506,6 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
         </div>
       </div>
 
-      {/* INFO SECTION */}
       <div style={{ marginBottom: "24px" }}>
         <div
           style={{
@@ -547,7 +569,6 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
         </div>
       </div>
 
-      {/* SETTINGS & LOGOUT */}
       <div
         style={{
           borderTop: "1px solid #333",
@@ -590,9 +611,9 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
 }
 
 // ============================================================
-// TOP BAR (search, notifications, profile)
+// TOP BAR
 // ============================================================
-export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfile, isGuest }) {
+export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfile, isGuest, onSwitch }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -607,7 +628,6 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
     }
   };
 
-  // Fetch sa load at mag-poll every 30 seconds
   useEffect(() => {
     if (!isGuest) {
       fetchNotifications();
@@ -628,26 +648,41 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
 
   return (
     <div className="top">
-      {/* Mobile Menu Button - nakatago sa mobile */}
-      <button
-        className="ib menu-btn hide-on-mobile"
-        onClick={onMenu}
-        aria-label="Menu"
-      >
-        <Icon name="menu" />
-      </button>
+      {/* ✅ KUNG GUEST, ANG HOME BUTTON ANG PINAKA-UNA (KALIWA) */}
+      {isGuest && (
+        <button
+          className="btn gh sm"
+          onClick={() => onSwitch && onSwitch("home")}
+          style={{ padding: "8px 16px", borderRadius: "20px", gap: "6px", flexShrink: 0 }}
+        >
+          <Icon name="arrow" size={16} style={{ transform: "rotate(180deg)" }} />
+          Go back
+        </button>
+      )}
 
-      {/* Global Search Field */}
-      <label className="fld">
-        <Icon name="search" size={18} />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={placeholder}
-        />
-      </label>
+      {/* ✅ ITAGO ANG SEARCH BAR KUNG GUEST PARA HINDI SIKSIKAN */}
+      {!isGuest && (
+        <label className="fld" style={{ marginRight: "auto" }}>
+          <Icon name="search" size={18} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={placeholder}
+          />
+        </label>
+      )}
 
-      {/* NOTIFICATION BELL */}
+      {/* Ipapakita lang ang Menu button sa Desktop (para sa sidebar) */}
+      {!isGuest && (
+        <button
+          className="ib menu-btn hide-on-mobile"
+          onClick={onMenu}
+          aria-label="Menu"
+        >
+          <Icon name="menu" />
+        </button>
+      )}
+
       {!isGuest && (
         <div style={{ position: "relative" }}>
           <button
@@ -737,7 +772,7 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
         </div>
       )}
 
-      {/* User Identity / Profile Button */}
+      {/* ✅ ITO ANG "BROWSING AS GUEST" NA NASA KANAN */}
       {isGuest ? (
         <div
           style={{
@@ -753,11 +788,11 @@ export function TopBar({ placeholder, q, setQ, user, img, role, onMenu, onProfil
         >
           <Icon name="user" size={16} color="var(--orange)" />
           <span style={{ fontSize: "14px", color: "var(--orange)", fontWeight: "700" }}>
-            Browsing as Guest
+            Guest
           </span>
         </div>
       ) : (
-        <button className="me" onClick={onProfile}>
+        <button className="me" onClick={onProfile} style={{ marginLeft: "auto" }}>
           <span className="av">
             {img ? <img src={img} alt="" /> : user.name[0]}
           </span>
@@ -797,10 +832,7 @@ export function PortalShell({
     setOpen(false);
   };
 
-  // ✅ Gagamitin natin yung mismong 'nav' na galing sa PortalFrame (lahat ng menu)
-  const mobileNav = isGuest
-    ? [["browse", "store", "Browse"]]
-    : nav;
+  const mobileNav = isGuest ? [] : nav;
 
   return (
     <div className="shell">
@@ -824,11 +856,11 @@ export function PortalShell({
           onMenu={() => setOpen(!open)}
           onProfile={() => go("profile")}
           isGuest={isGuest}
+          onSwitch={onSwitch} // <-- ITO ANG NAWALA KANINA, IDINAGDAG KO NA!
         />
         {children}
       </main>
 
-      {/* ✅ Mobile Tabs - Lalabas lahat ng menu items */}
       <nav className="mobile-tabs" aria-label="Main navigation">
         {mobileNav.map(([key, icon, label, badge]) => (
           <button
@@ -848,7 +880,7 @@ export function PortalShell({
 }
 
 // ============================================================
-// AUTH LAYOUT (sign-in / sign-up split screen)
+// AUTH LAYOUT
 // ============================================================
 export function AuthLayout({ children, onSwitch }) {
   return (
