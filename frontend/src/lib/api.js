@@ -19,8 +19,8 @@ function getInitialApiBase() {
     return (requestedBase || savedBase || "http://127.0.0.1:8000/api").trim().replace(/\/+$/, "");
   }
 
-  // Default for production (relative /api)
-  return (requestedBase || savedBase || "/api").trim().replace(/\/+$/, "") || "/api";
+  // Default for production -> Point to the live API subdomain
+  return (requestedBase || savedBase || "https://api.dashbite.pro/api").trim().replace(/\/+$/, "");
 }
 
 export function getAuthToken() {
@@ -89,8 +89,7 @@ export async function request(path, { method = "GET", body } = {}) {
 
 export const api = Object.freeze({
   // Auth
-    // AI Recommendation
-      chatWithAI(message) {
+  chatWithAI(message) {
     return request("/ai/chat", { method: "POST", body: { message } });
   },
   getAIRecommendation(restaurantId) {
@@ -120,7 +119,7 @@ export const api = Object.freeze({
   me() {
     return request("/auth/me");
   },
-    getNotifications() {
+  getNotifications() {
     return request("/notifications");
   },
   markNotificationRead(id) {
@@ -129,7 +128,6 @@ export const api = Object.freeze({
   markAllNotificationsRead() {
     return request("/notifications/read-all", { method: "POST" });
   },
-
 
   // Catalog
   getRestaurants() {
