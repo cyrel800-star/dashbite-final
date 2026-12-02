@@ -29,7 +29,6 @@ const PREPARATION_TIMES = [10, 15, 20, 25, 30, 45, 60];
 const ACTIVE_ORDER_STATUSES = ["ACCEPTED", "PREPARING", "READY", "SEARCHING_RIDER"];
 const HISTORY_ORDER_STATUSES = ["RIDER_ASSIGNED", "PICKED_UP", "ON_THE_WAY", "DELIVERED", "REJECTED", "CANCELLED", "NO_RIDER"];
 
-// Restaurant portal connected directly to backend API
 export default function RestaurantPortal(props) {
   const [menu, setMenu] = useState([]);
   const [loadingMenu, setLoadingMenu] = useState(false);
@@ -39,16 +38,13 @@ export default function RestaurantPortal(props) {
   const [orderView, setOrderView] = useState("incoming");
   const [prepTimes, setPrepTimes] = useState({});
 
-  // Restaurant detail modal state: review all order line items before accepting a customer order.
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  // Menu editor modal
   const [editor, setEditor] = useState(null);
   const [form, setForm] = useState({ name: "", price: "", category: "Burgers", image: "", available: true });
   const [formError, setFormError] = useState("");
   const [imageDraft, setImageDraft] = useState("");
 
-  // External order modal (Phone / Walk-in / Message)
   const [externalOrderModal, setExternalOrderModal] = useState(false);
   const [externalForm, setExternalForm] = useState({
     source: "phone",
@@ -62,13 +58,11 @@ export default function RestaurantPortal(props) {
   const [externalError, setExternalError] = useState("");
   const [submittingExternal, setSubmittingExternal] = useState(false);
 
-  // Reviews and chat
   const [reviews] = usePersistentState("dashbite.restaurant.reviews", []);
   const [messages, setMessages] = usePersistentState("dashbite.restaurant.messages", []);
   const [replyOrder, setReplyOrder] = useState("");
   const [replyText, setReplyText] = useState("");
 
-  // Load menu and orders from backend
   const loadMenu = async () => {
     setLoadingMenu(true);
     try {
@@ -103,11 +97,10 @@ export default function RestaurantPortal(props) {
   useEffect(() => {
     loadMenu();
     loadOrders();
-    const interval = setInterval(loadOrders, 8000); // Poll for new orders
+    const interval = setInterval(loadOrders, 8000);
     return () => clearInterval(interval);
   }, []);
 
-  // Menu item actions
   const startAdd = () => {
     setForm({ name: "", price: "", category: "Burgers", image: "", available: true });
     setFormError("");
@@ -187,7 +180,6 @@ export default function RestaurantPortal(props) {
     }
   };
 
-  // Order lifecycle actions
   const acceptOrder = async (order) => {
     const prepMinutes = prepTimes[order.id] ?? 25;
     try {
@@ -296,7 +288,6 @@ export default function RestaurantPortal(props) {
     (a, b) => Date.parse(b.placed_at || b.created_at) - Date.parse(a.placed_at || a.created_at)
   );
 
-  // Screens
   const screens = {
     dash: ({ setView }) => (
       <div className="two">
@@ -338,10 +329,13 @@ export default function RestaurantPortal(props) {
                   <small className={`dot ${item.available ? "" : "off"}`}>
                     ● {item.available ? "Available" : "Sold Out"}
                   </small>
-                  <span>
+                  <span style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '8px' }}>
                     <button className="btn gh sm" onClick={() => startEdit(item)} aria-label={`Edit ${item.name}`}><Icon name="edit" size={16} /></button>
                     <button className="btn gh sm" onClick={() => toggleAvailability(item)}>
                       {item.available ? "Pause" : "Enable"}
+                    </button>
+                    <button className="btn gh sm" onClick={() => removeItem(item.id)} style={{ color: '#ff4d4f' }}>
+                      Delete
                     </button>
                   </span>
                 </div>
@@ -439,7 +433,7 @@ export default function RestaurantPortal(props) {
                       <button className="btn gh sm" onClick={() => toggleAvailability(item)}>
                         {item.available ? "Pause" : "Enable"}
                       </button>
-                      <button className="btn gh sm" onClick={() => removeItem(item.id)}>Delete</button>
+                      <button className="btn gh sm" onClick={() => removeItem(item.id)} style={{ color: '#ff4d4f' }}>Delete</button>
                     </div>
                   </article>
                 ))}
@@ -466,6 +460,7 @@ export default function RestaurantPortal(props) {
         onReject={rejectOrder}
         onStartPreparing={startPreparing}
         onReady={markReady}
+        setSelectedOrder={setSelectedOrder} // <-- FIXED: Added this to prevent crash
       />
     ),
 
@@ -532,7 +527,6 @@ export default function RestaurantPortal(props) {
     <>
       <PortalFrame role="RESTAURANT" {...props} placeholder="Search orders, menu items…" screens={screens} />
 
-      {/* Menu Item Editor Modal */}
       {editor && (
         <div
           className="modal-backdrop"
@@ -589,7 +583,6 @@ export default function RestaurantPortal(props) {
         </div>
       )}
 
-      {/* Order details modal: show the full item list and customer information before restaurant action. */}
       {selectedOrder && (
         <div
           className="modal-backdrop"
@@ -641,7 +634,6 @@ export default function RestaurantPortal(props) {
         </div>
       )}
 
-      {/* External Order Modal (REQ-04) */}
       {externalOrderModal && (
         <div
           className="modal-backdrop"
@@ -769,7 +761,6 @@ export default function RestaurantPortal(props) {
   );
 }
 
-// Summary card for incoming orders: exposes the new detail action next to the status badge.
 function OrderSummary({ order, onViewDetails }) {
   const status = (order.status || "").toUpperCase();
   const [label, tone] = ORDER_STEPS[status] || [status, "w"];
@@ -802,6 +793,7 @@ function RestaurantOrders({
   onReject,
   onStartPreparing,
   onReady,
+  setSelectedOrder, // <-- FIXED: Added to props
 }) {
   const incoming = orders.filter((o) => (o.status || "").toUpperCase() === "PENDING");
   const active = orders.filter((o) => ACTIVE_ORDER_STATUSES.includes((o.status || "").toUpperCase()));

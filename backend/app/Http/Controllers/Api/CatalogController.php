@@ -62,7 +62,7 @@ class CatalogController extends Controller
         }
 
         $items = $query
-            ->select(['id', 'name', 'description', 'price', 'is_available', 'image_url'])
+            ->select(['id', 'name', 'description', 'price', 'is_available',])
             ->orderBy('name')
             ->get();
 

@@ -49,7 +49,7 @@ export default function LoginFlow({ onSignedIn, onSwitch }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const handleGoogleLogin = () => {
-    window.location.href = "http://127.0.0.1:8000/api/auth/google/redirect";
+    window.location.href = "https://api.dashbite.pro/api/auth/google/redirect";
   };
 
   // --- FORGOT PASSWORD LOGIC (OTP BASED) ---
