@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────
+# DashBite Monorepo — Root .gitignore
+# ─────────────────────────────────────────────
+
+# ── PHP / Laravel ──
+backend/bootstrap/cache/*.php
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/.phpunit.result.cache
+backend/phpunit.xml
+
+# ── Node / Vite / React ──
+
+frontend/.vite/
+
+# ── OS / Editor ──
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+*.suo
+*.user
+
+# ── Build Artifacts ──
+*.log
+*.cache

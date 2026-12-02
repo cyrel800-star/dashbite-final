@@ -7,7 +7,7 @@ import { LOCAL_KEYS, usePersistentState } from "../../lib/localData.js";
 import { api, formatError } from "../../lib/api.js";
 import Icon from "../../ui/Icon.jsx";
 import AIChatBubble from "../AIChatBubble.jsx";
-import { Empty, Food, RestaurantCard, Tag, toast } from "../../ui/components.jsx";
+import { Empty, Food, RestaurantCard, RestaurantListItem, Tag, toast } from "../../ui/components.jsx";
 
 const RESTAURANT_IMAGES = [burger, pizza, noodles, chicken];
 const PAYMENT_LABELS = { cod: "Cash on Delivery", gcash: "GCash (Online)", maya: "Maya (Online)" };
@@ -142,6 +142,7 @@ function CustomerOrderCard({ order, showTimeline = false, onCancel }) {
 }
 
 export default function CustomerPortal(props) {
+  const [restaurantView, setRestaurantView] = useState("cards");
   const [cat, setCat] = useState("All");
   const [favs, setFavs] = usePersistentState(LOCAL_KEYS.favorites, ["Burger House"]);
   const [reviews, setReviews] = usePersistentState(LOCAL_KEYS.reviews, []);
@@ -149,8 +150,7 @@ export default function CustomerPortal(props) {
 
   const [restaurants, setRestaurants] = useState([]);
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
-  const [restaurantsError, setRestaurantsError] = useState("");
-
+  const [restaurantsError, setRestaurantsError] = useState(""); 
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [menu, setMenu] = useState([]);
   const [loadingMenu, setLoadingMenu] = useState(false);
@@ -688,53 +688,52 @@ export default function CustomerPortal(props) {
           </div>
         )}
 
-        {loadingMenu ? (
+          {loadingMenu ? (
           <Empty icon="⏳">Loading menu from server...</Empty>
         ) : menuError ? (
           <div className="checkout-error" role="alert">{menuError}</div>
         ) : menu.length ? (
           <div className="mg menu-grid">
             {menu.map((item) => (
-              <article className="mi menu-item" key={item.id}>
-                <Food src={item.image} alt={item.name} />
-                <b>{item.name}</b>
-                <span>₱{Number(item.price).toFixed(2)}</span>
-                {!item.is_available && (
-                  <Tag tone="c">Out of stock</Tag>
-                )}
-                <div className="cart-quantity">
-                  <button
-                    type="button"
-                    className="btn gh sm"
-                    aria-label={`Remove one ${item.name}`}
-                    onClick={() => adjustCart(item, -1)}
-                    disabled={!cart[item.id]}
-                  >
-                    −
-                  </button>
-                  <span aria-label={`${cart[item.id] || 0} in cart`}>
-                    {cart[item.id] || 0}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn sm"
-                    aria-label={`Add one ${item.name}`}
-                    onClick={() => adjustCart(item, 1)}
-                    disabled={(cart[item.id] || 0) >= 50}
-                  >
-                    +
-                  </button>
+              <article className="mi menu-item" key={item.id} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+                <Food src={item.image} alt={item.name} style={{ aspectRatio: "1/1", minHeight: "120px" }} />
+                <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-between", marginTop: "8px" }}>
+                  <div>
+                    <b style={{ fontSize: "14px", display: "block", marginBottom: "2px" }}>{item.name}</b>
+                    <span style={{ fontWeight: "600", color: "var(--o)", fontSize: "13px" }}>
+                      ₱{Number(item.price).toFixed(2)}
+                    </span>
+                    {!item.is_available && (
+                      <div style={{ marginTop: "4px" }}><Tag tone="c">Out of stock</Tag></div>
+                    )}
+                  </div>
+                  
+                  <div className="cart-quantity" style={{ marginTop: "10px" }}>
+                    <button
+                      type="button"
+                      className="btn gh sm"
+                      aria-label={`Remove one ${item.name}`}
+                      onClick={() => adjustCart(item, -1)}
+                      disabled={!cart[item.id]}
+                      style={{ padding: "4px 8px", minWidth: "30px" }}
+                    >
+                      −
+                    </button>
+                    <span aria-label={`${cart[item.id] || 0} in cart`} style={{ fontSize: "13px", fontWeight: "bold" }}>
+                      {cart[item.id] || 0}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn sm"
+                      aria-label={`Add one ${item.name}`}
+                      onClick={() => adjustCart(item, 1)}
+                      disabled={(cart[item.id] || 0) >= 50}
+                      style={{ padding: "4px 8px", minWidth: "30px" }}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-                {!item.is_available && (
-                  <button
-                    type="button"
-                    className="btn gh sm"
-                    style={{ marginTop: 6, fontSize: 11 }}
-                    onClick={() => adjustCart(item, 1)}
-                  >
-                    Add to Cart (Test OUT_OF_STOCK)
-                  </button>
-                )}
               </article>
             ))}
           </div>
@@ -771,7 +770,6 @@ export default function CustomerPortal(props) {
   };
 
   const screens = {
-
     dash: ({ q, setView }) => {
       const list = findRestaurants(q);
       return (
@@ -803,7 +801,30 @@ export default function CustomerPortal(props) {
             </div>
 
             <div>
-              <h3>Approved Local Restaurants</h3>
+              {/* ✅ HEADER NA MAY VIEW TOGGLE */}
+              <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                <h3 style={{ margin: 0 }}>Approved Local Restaurants</h3>
+                
+                <div className="tabs" style={{ display: "flex", gap: "4px" }}>
+                  <button
+                    className={restaurantView === "cards" ? "on" : ""}
+                    onClick={() => setRestaurantView("cards")}
+                    title="Grid View"
+                    style={{ padding: "6px 10px" }}
+                  >
+                    <Icon name="grid" size={16} />
+                  </button>
+                  <button
+                    className={restaurantView === "list" ? "on" : ""}
+                    onClick={() => setRestaurantView("list")}
+                    title="List View"
+                    style={{ padding: "6px 10px" }}
+                  >
+                    <Icon name="list" size={16} />
+                  </button>
+                </div>
+              </div>
+
               {loadingRestaurants ? (
                 <Empty icon="⏳">Loading restaurants from server...</Empty>
               ) : restaurantsError ? (
@@ -811,7 +832,31 @@ export default function CustomerPortal(props) {
               ) : selectedRestaurant ? (
                 menuView(selectedRestaurant)
               ) : list.length ? (
-                cards(list, openRestaurant)
+                restaurantView === "cards" ? (
+                  <div className="grid4">
+                    {list.map((r) => (
+                      <RestaurantCard
+                        key={r.id || r.name}
+                        r={r}
+                        fav={favs.includes(r.name)}
+                        onFav={toggleFav}
+                        onViewMenu={() => openRestaurant(r)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {list.map((r) => (
+                      <RestaurantListItem
+                        key={r.id || r.name}
+                        r={r}
+                        fav={favs.includes(r.name)}
+                        onFav={toggleFav}
+                        onViewMenu={() => openRestaurant(r)}
+                      />
+                    ))}
+                  </div>
+                )
               ) : (
                 <Empty icon="🔎">No restaurants match your search.</Empty>
               )}
@@ -872,6 +917,7 @@ export default function CustomerPortal(props) {
       );
     },
 
+    // ✅ ISANG BROWSE LANG, MAY TOGGLE NA
     browse: ({ q }) => {
       const list = findRestaurants(q);
       return selectedRestaurant ? (
@@ -896,9 +942,56 @@ export default function CustomerPortal(props) {
           </div>
 
           <div style={{ marginTop: "20px" }}>
-            <h3>Approved Local Restaurants</h3>
+            {/* ✅ HEADER NA MAY VIEW TOGGLE PARA SA BROWSE */}
+            <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <h3 style={{ margin: 0 }}>Approved Local Restaurants</h3>
+              
+              <div className="tabs" style={{ display: "flex", gap: "4px" }}>
+                <button
+                  className={restaurantView === "cards" ? "on" : ""}
+                  onClick={() => setRestaurantView("cards")}
+                  title="Grid View"
+                  style={{ padding: "6px 10px" }}
+                >
+                  <Icon name="grid" size={16} />
+                </button>
+                <button
+                  className={restaurantView === "list" ? "on" : ""}
+                  onClick={() => setRestaurantView("list")}
+                  title="List View"
+                  style={{ padding: "6px 10px" }}
+                >
+                  <Icon name="list" size={16} />
+                </button>
+              </div>
+            </div>
+
             {list.length ? (
-              cards(list, openRestaurant)
+              restaurantView === "cards" ? (
+                <div className="grid4">
+                  {list.map((r) => (
+                    <RestaurantCard
+                      key={r.id || r.name}
+                      r={r}
+                      fav={favs.includes(r.name)}
+                      onFav={toggleFav}
+                      onViewMenu={() => openRestaurant(r)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {list.map((r) => (
+                    <RestaurantListItem
+                      key={r.id || r.name}
+                      r={r}
+                      fav={favs.includes(r.name)}
+                      onFav={toggleFav}
+                      onViewMenu={() => openRestaurant(r)}
+                    />
+                  ))}
+                </div>
+              )
             ) : (
               <Empty icon="🔎">No restaurants match your search.</Empty>
             )}

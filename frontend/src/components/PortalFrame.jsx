@@ -22,10 +22,33 @@ export default function PortalFrame({ role, user, setUser, img, setImg, onLogout
   let body;
   
   // Resolve role-specific screens first, then fallback to shared screens.
-  if (screens && screens[view]) body = screens[view]({ q, setView });
-  else if (view === "profile") body = <ProfilePage role={role} user={user} setUser={setUser} img={img} setImg={setImg} />;
-  else if (view === "settings") body = <SettingsPage role={role} onLogout={onLogout} />;
-  else body = <Empty icon="🧭"><b>{current[2]}</b><br />No records are available for this section yet.</Empty>;
+  if (screens && screens[view]) {
+    body = screens[view]({ q, setView });
+  } 
+  else if (view === "profile") {
+    body = (
+      <ProfilePage 
+        role={role} 
+        user={user} 
+        setUser={setUser} 
+        img={img} 
+        setImg={setImg} 
+        onNavigate={(newView) => setView(newView)} 
+      />
+    );
+  } 
+  else if (view === "settings") {
+    body = (
+      <SettingsPage 
+        role={role} 
+        onLogout={onLogout} 
+        onNavigate={(newView) => setView(newView)} 
+      />
+    );
+  } 
+  else {
+    body = <Empty icon="🧭"><b>{current[2]}</b><br />No records are available for this section yet.</Empty>;
+  }
   
   return (
     <PortalShell role={role} nav={nav} view={view} setView={handleSetView} user={user} img={img} placeholder={placeholder} q={q} setQ={setQ} onLogout={onLogout} isGuest={isGuest} onSwitch={onSwitch}>

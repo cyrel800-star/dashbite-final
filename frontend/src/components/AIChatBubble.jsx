@@ -5,7 +5,7 @@ import Icon from "../ui/Icon.jsx";
 export default function AIChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: "ai", text: "Hi! I'm DashBot. How can I help you today?" }
+    { role: "ai", text: "Hi! I'm SmartBite. How can I help you today?" }
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -145,7 +145,7 @@ export default function AIChatBubble() {
       const res = await api.chatWithAI(userMsg);
       setMessages((prev) => [...prev, { role: "ai", text: res.reply }]);
     } catch (err) {
-      setMessages((prev) => [...prev, { role: "ai", text: "Sorry, offline ako ngayon." }]);
+      setMessages((prev) => [...prev, { role: "ai", text: "Sorry, I'm offline right now." }]);
     } finally {
       setLoading(false);
     }
@@ -170,21 +170,20 @@ export default function AIChatBubble() {
         `}
       </style>
 
-      {/* FULL SCREEN WRAPPER PARA SIGURADONG NAKA-CENTER */}
+      {/* FULL SCREEN WRAPPER */}
       {isOpen && (
         <div style={{
           position: "fixed",
           top: 0, left: 0, right: 0, bottom: 0,
           display: "flex",
-          alignItems: "center",    // Center vertically
-          justifyContent: "center", // Center horizontally
+          alignItems: "center",
+          justifyContent: "center",
           backgroundColor: "rgba(0,0,0,0.6)",
           backdropFilter: "blur(4px)",
           zIndex: 99999,
-          padding: "20px" // Para may safe space sa gilid
+          padding: "20px"
         }}
         onClick={(e) => {
-          // Isara kapag pinindot ang background
           if (e.target === e.currentTarget) setIsOpen(false);
         }}
         >
@@ -192,7 +191,7 @@ export default function AIChatBubble() {
           <div style={{
             width: "100%",
             maxWidth: "400px",
-            height: "min(600px, 100%)", // Awtomatikong mag-adjust sa screen height
+            height: "min(600px, 100%)",
             backgroundColor: "#1e1e1e",
             borderRadius: "24px",
             boxShadow: "0 20px 50px rgba(0,0,0,0.7)",
@@ -202,7 +201,7 @@ export default function AIChatBubble() {
             overflow: "hidden",
             animation: "popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards"
           }}>
-            {/* Header */}
+            {/* Header — GAMIT NA ICON */}
             <div style={{
               padding: "16px 20px",
               background: "linear-gradient(135deg, #ff6b00, #ff8c33)",
@@ -212,8 +211,8 @@ export default function AIChatBubble() {
               alignItems: "center"
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "20px" }}>🤖</span>
-                <b style={{ fontSize: "16px" }}>DashBot AI</b>
+                <Icon name="bot" size={22} color="white" />
+                <b style={{ fontSize: "16px" }}>SmartBite</b>
               </div>
               <button 
                 onClick={() => setIsOpen(false)}
@@ -246,7 +245,7 @@ export default function AIChatBubble() {
                   {msg.text}
                 </div>
               ))}
-              {loading && <div style={{ color: "#ff6b00", fontSize: "12px", fontStyle: "italic" }}>DashBot is typing...</div>}
+              {loading && <div style={{ color: "#ff6b00", fontSize: "12px", fontStyle: "italic" }}>SmartBite is typing...</div>}
               <div ref={bottomRef} />
             </div>
 
@@ -256,7 +255,7 @@ export default function AIChatBubble() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask me anything..."
+                placeholder="Ask SmartBite anything..."
                 style={{
                   flex: 1, padding: "14px 18px", borderRadius: "24px", border: "1px solid #444",
                   backgroundColor: "#2a2a2a", color: "white", outline: "none", fontSize: "14px"
@@ -306,9 +305,7 @@ export default function AIChatBubble() {
         {isOpen ? (
           <Icon name="close" size={24} />
         ) : (
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-          </svg>
+          <Icon name="bot" size={28} />
         )}
       </div>
     </>

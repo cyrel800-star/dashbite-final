@@ -13,8 +13,41 @@ export const ROLE_LABELS = { CUSTOMER: "Customer", RESTAURANT: "Restaurant Owner
 
 // Role-specific sidebar links: [screen key, icon, label, optional badge].
 export const NAV = {
-  CUSTOMER: [["dash", "home", "Home"], ["browse", "store", "Browse Restaurants"], ["orders", "receipt", "My Orders"], ["favorites", "heart", "Favorites"], ["reviews", "star", "Reviews"], ["chat", "message", "Chat"], ["profile", "user", "Profile"], ["settings", "settings", "Settings"]],
-  RESTAURANT: [["dash", "home", "Dashboard"], ["orders", "receipt", "Orders", 12], ["menu", "utensils", "Menu Management"], ["hours", "clock", "Operating Hours"], ["analytics", "chart", "Analytics"], ["reviews", "star", "Reviews"], ["chat", "message", "Customer Chat"], ["profile", "user", "Profile"], ["settings", "settings", "Settings"]],
-  RIDER: [["dash", "home", "Dashboard"], ["offers", "motorcycle", "Delivery Offers", 3], ["deliveries", "package", "My Deliveries"], ["earnings", "wallet", "Earnings"], ["chat", "message", "Chat"], ["profile", "user", "Profile"], ["settings", "settings", "Settings"]],
-  ADMIN: [["dash", "home", "Dashboard"], ["users", "users", "Manage Users"], ["discrepancies", "alert", "Discrepancy Queue"], ["payments", "card", "Payments & Settlement"], ["settings", "settings", "Settings & Boundary"], ["orders", "receipt", "All Orders"], ["restaurants", "store", "Restaurants"], ["riders", "motorcycle", "Riders"], ["reports", "chart", "Reports"], ["logs", "receipt", "System Logs"]],
+  CUSTOMER: [
+    ["dash", "home", "Home"],
+    ["chat", "message", "Chat"],
+    ["orders", "receipt", "My Orders"],
+    ["favorites", "heart", "Favorites"],
+    
+  ],
+  RESTAURANT: [
+    ["dash", "home", "Dashboard"],
+    ["orders", "receipt", "Orders", 12],
+    ["menu", "utensils", "Menu Management"],
+    ["hours", "clock", "Operating Hours"],
+    ["analytics", "chart", "Analytics"],
+    ["reviews", "star", "Reviews"],
+    ["chat", "message", "Customer Chat"],
+    ["profile", "user", "Profile"],
+  ],
+  RIDER: [
+    ["dash", "home", "Dashboard"],
+    ["offers", "motorcycle", "Delivery Offers", 3],
+    ["deliveries", "package", "My Deliveries"],
+    ["earnings", "wallet", "Earnings"],
+    ["chat", "message", "Chat"],
+    ["profile", "user", "Profile"],
+  ],
+  ADMIN: [
+    ["dash", "home", "Dashboard"],
+    ["users", "users", "Manage Users"],
+    ["discrepancies", "alert", "Discrepancy Queue"],
+    ["payments", "card", "Payments & Settlement"],
+    ["orders", "receipt", "All Orders"],
+    ["restaurants", "store", "Restaurants"],
+    ["riders", "motorcycle", "Riders"],
+    ["reports", "chart", "Reports"],
+    ["logs", "receipt", "System Logs"],
+    ["profile", "user", "Profile"],
+  ],
 };

@@ -134,24 +134,25 @@ export function StatCard({ icon, label, value, delta, spark }) {
 // ============================================================
 // RESTAURANT CARD
 // ============================================================
-export function RestaurantCard({
-  r,
-  fav,
-  onFav,
-  onViewMenu = () => toast("Sign in to browse this restaurant's menu."),
-}) {
+export function RestaurantCard({ r, fav, onFav, onViewMenu = () => toast("Sign in to browse this restaurant's menu.") }) {
   return (
-    <article className="rc">
-      <Food src={r.img} alt={r.name} style={{ minHeight: 130, borderRadius: 0 }} />
-      <button
-        className="fav"
-        onClick={() => onFav(r.name)}
-        aria-label={`Favorite ${r.name}`}
-        aria-pressed={fav}
-      >
-        <Icon name="heart" size={18} className={fav ? "filled" : ""} />
-      </button>
-      <div className="b">
+    <article 
+      className="rc" 
+      onClick={onViewMenu} 
+      style={{ cursor: "pointer", display: "flex", flexDirection: "column" }}
+    >
+      <div style={{ position: "relative" }}>
+        <Food src={r.img} alt={r.name} style={{ minHeight: 130, borderRadius: 0, flexShrink: 0 }} />
+        <button
+          className="fav"
+          onClick={(e) => { e.stopPropagation(); onFav(r.name); }}
+          aria-label={`Favorite ${r.name}`}
+          aria-pressed={fav}
+        >
+          <Icon name="heart" size={18} className={fav ? "filled" : ""} />
+        </button>
+      </div>
+      <div className="b" style={{ flexGrow: 1 }}>
         <b>{r.name}</b>
         <span>
           <Icon name="star" size={14} /> {r.rating} <small>({r.reviews})</small>
@@ -159,20 +160,49 @@ export function RestaurantCard({
         <small>
           <Icon name="clock" size={14} /> {r.eta} min · ₱{r.fee} delivery fee
         </small>
-        <button className="btn ol sm" onClick={onViewMenu}>
-          View Menu →
+      </div>
+    </article>
+  );
+}
+
+export function RestaurantListItem({ r, fav, onFav, onViewMenu }) {
+  return (
+    <article 
+      className="rc" 
+      onClick={onViewMenu}
+      style={{ cursor: "pointer", display: "flex", flexDirection: "row", padding: "10px", gap: "16px", alignItems: "center", borderRadius: "16px" }}
+    >
+      <div style={{ position: "relative", flexShrink: 0 }}>
+        <Food src={r.img} alt={r.name} style={{ width: "100px", height: "100px", borderRadius: "12px" }} />
+        <button
+          className="fav"
+          onClick={(e) => { e.stopPropagation(); onFav(r.name); }}
+          aria-label={`Favorite ${r.name}`}
+          aria-pressed={fav}
+          style={{ top: 6, right: 6, width: 28, height: 28 }}
+        >
+          <Icon name="heart" size={14} className={fav ? "filled" : ""} />
         </button>
+      </div>
+      <div className="b" style={{ padding: 0, gap: "4px" }}>
+        <b>{r.name}</b>
+        <span style={{ fontSize: "13px" }}>
+          <Icon name="star" size={12} /> {r.rating} <small>({r.reviews})</small>
+        </span>
+        <small style={{ fontSize: "12px" }}>
+          <Icon name="clock" size={12} /> {r.eta} min · ₱{r.fee} delivery fee
+        </small>
       </div>
     </article>
   );
 }
 
 // ============================================================
-// SIDEBAR
+// SIDEBAR — ✅ MAY hide-on-mobile na
 // ============================================================
 export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch }) {
   return (
-    <aside className={`side ${open ? "open" : ""}`}>
+    <aside className={`side hide-on-mobile ${open ? "open" : ""}`}>
       <div
         onClick={() => {
           if (isGuest && onSwitch) onSwitch("home");
@@ -264,9 +294,6 @@ export function Sidebar({ nav, view, setView, open, onLogout, isGuest, onSwitch 
 
 // ============================================================
 // PROFILE SETTINGS (may avatar, edit info, settings & logout)
-// ============================================================
-// ============================================================
-// PROFILE SETTINGS — dito na naka-navigate ang Settings at Logout
 // ============================================================
 export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -520,7 +547,7 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
         </div>
       </div>
 
-      {/* 🔽 DITO NA NAKA-NEST ANG SETTINGS AT LOGOUT */}
+      {/* SETTINGS & LOGOUT */}
       <div
         style={{
           borderTop: "1px solid #333",
@@ -534,7 +561,6 @@ export function ProfileSettings({ user, setUser, onLogout, onOpenSettings }) {
           className="btn gh"
           style={{ justifyContent: "flex-start", padding: "15px", fontSize: "15px" }}
           onClick={() => {
-            // Kung may separate settings page/view kayo, i-navigate doon:
             if (onOpenSettings) onOpenSettings();
             else toast("Settings page coming soon!");
           }}
@@ -771,36 +797,10 @@ export function PortalShell({
     setOpen(false);
   };
 
-  const mobileKeys = {
-    CUSTOMER: [
-      ["dash", "home", "Home"],
-      ["browse", "store", "Browse"],
-      ["orders", "receipt", "Orders"],
-      ["profile", "user", "Profile"],
-    ],
-    RESTAURANT: [
-      ["dash", "home", "Home"],
-      ["orders", "receipt", "Orders"],
-      ["menu", "utensils", "Menu"],
-      ["profile", "user", "Profile"],
-    ],
-    RIDER: [
-      ["dash", "home", "Home"],
-      ["offers", "motorcycle", "Offers"],
-      ["deliveries", "package", "Deliveries"],
-      ["earnings", "wallet", "Earnings"],
-    ],
-    ADMIN: [
-      ["dash", "home", "Home"],
-      ["users", "users", "Users"],
-      ["payments", "card", "Payments"],
-      ["orders", "receipt", "Orders"],
-    ],
-  };
-
+  // ✅ Gagamitin natin yung mismong 'nav' na galing sa PortalFrame (lahat ng menu)
   const mobileNav = isGuest
     ? [["browse", "store", "Browse"]]
-    : mobileKeys[role] || mobileKeys.CUSTOMER;
+    : nav;
 
   return (
     <div className="shell">
@@ -828,9 +828,9 @@ export function PortalShell({
         {children}
       </main>
 
-      {/* Mobile tabs - icons lang, walang label */}
+      {/* ✅ Mobile Tabs - Lalabas lahat ng menu items */}
       <nav className="mobile-tabs" aria-label="Main navigation">
-        {mobileNav.map(([key, icon, label]) => (
+        {mobileNav.map(([key, icon, label, badge]) => (
           <button
             key={key}
             className={key === view ? "on" : ""}
@@ -838,7 +838,8 @@ export function PortalShell({
             aria-current={key === view ? "page" : undefined}
             aria-label={label}
           >
-            <Icon name={icon} size={24} />
+            <Icon name={icon} size={22} />
+            {badge && <span className="badge">{badge}</span>}
           </button>
         ))}
       </nav>

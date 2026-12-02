@@ -15,6 +15,20 @@ import { getProfileKey, LOCAL_KEYS, readLocalData } from "./lib/localData.js";
 
 const PORTALS = { CUSTOMER: CustomerPortal, RESTAURANT: RestaurantPortal, RIDER: RiderPortal, ADMIN: AdminPortal };
 const DEMO_NAMES = { CUSTOMER: "Archie Demo", RESTAURANT: "Burger House", RIDER: "Mark Santos", ADMIN: "Admin" };
+// Sa frontend/src/App.jsx
+
+// Function para i-apply ang theme
+const applyTheme = () => {
+  try {
+    // ✅ GAMITIN ANG TAMANG KEY
+    const prefs = JSON.parse(localStorage.getItem("dashbite.local.preferences") || "{}");
+    document.documentElement.dataset.theme = prefs.darkMode ? "dark" : "light";
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+};
+
+applyTheme(); // Tawagin agad
 
 export default function App() {
   const [screen, setScreen] = useState("home");
