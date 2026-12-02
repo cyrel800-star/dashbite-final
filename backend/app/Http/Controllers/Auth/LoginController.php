@@ -19,7 +19,7 @@ class LoginController extends Controller
      * Register a new account.
      * POST /api/auth/register
      */
-        public function register(Request $request)
+    public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -56,6 +56,9 @@ class LoginController extends Controller
             'role' => $roleEnum,
             'account_status' => $status,
         ]);
+
+        // IDINAGDAG: Magpadala ng Welcome Notification
+        $user->notify(new \App\Notifications\WelcomeNotification());
 
         return response()->json([
             'message' => 'Account created successfully.',

@@ -78,6 +78,11 @@ class OtpController extends Controller
             ]
         );
 
+        // IDINAGDAG: Magpadala ng Welcome Notification kung bagong user
+        if ($user->wasRecentlyCreated) {
+            $user->notify(new \App\Notifications\WelcomeNotification());
+        }
+
         $token = $user->createToken('auth')->plainTextToken;
 
         return response()->json([

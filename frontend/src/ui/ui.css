@@ -286,4 +286,151 @@ svg{display:block;width:100%}
   .rider-delivery-actions{grid-template-columns:1fr;padding:0 6px 12px}
   .rider-delivery-actions>.btn{width:100%;justify-content:center;min-height:44px}
   .rider-cod-field input{min-height:44px}
+  /* Notification dropdown */
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, calc(100vw - 40px));
+  max-height: 480px;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px #0003;
+  border: 1px solid var(--ln);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ln);
+  background: var(--bg);
+}
+.notification-header b {
+  font-size: 14px;
+}
+.notification-body {
+  overflow-y: auto;
+  max-height: 400px;
+}
+.notification-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  color: var(--mu);
+  font-size: 13px;
+}
+.notification-empty em {
+  font-style: normal;
+  font-size: 32px;
+  opacity: 0.5;
+}
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ln);
+  transition: background 0.15s;
+}
+.notification-item:hover {
+  background: var(--bg);
+}
+.notification-item.unread {
+  background: #fff8f1;
+}
+.notification-item.unread:hover {
+  background: #fff0e0;
+}
+.notification-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--ot);
+  border-radius: 8px;
+}
+.notification-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.notification-content b {
+  font-size: 13px;
+  color: var(--tx);
+}
+.notification-content small {
+  font-size: 12px;
+  color: var(--mu);
+  line-height: 1.4;
+}
+.notification-time {
+  font-size: 11px !important;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+/* --- MOBILE RESPONSIVE FIXES --- */
+@media (max-width: 768px) {
+  /* Itago ang Hamburger Menu, Sidebar, at Iba pang hide-on-mobile elements */
+  .menu-btn, 
+  .hide-on-mobile,
+  .side {
+    display: none !important;
+  }
+
+  /* Gawing modernong icon-bar ang Mobile Tabs */
+  .mobile-tabs {
+    display: flex !important;
+    justify-content: space-around;
+    align-items: center;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #1e1e1e; 
+    border-top: 1px solid #333;
+    padding: 12px 0;
+    z-index: 999;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.2);
+  }
+
+  .mobile-tabs button {
+    background: transparent;
+    border: none;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    transition: color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+
+  /* Kulay orange at lumaki ng konti kapag active */
+  .mobile-tabs button.on {
+    color: #ff6b00; 
+    transform: scale(1.1);
+  }
+
+  /* Dagdag na espasyo sa ibaba para hindi matakpan ng tabs ang content */
+  .main {
+    padding-bottom: 90px !important; 
+  }
+}
+
+/* Siguraduhing nakatago ang mobile tabs sa Desktop */
+@media (min-width: 769px) {
+  .mobile-tabs {
+    display: none !important;
+  }
+}
 }

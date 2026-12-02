@@ -3,10 +3,11 @@ import PortalFrame from "../PortalFrame.jsx";
 import ChatPanel from "../ChatPanel.jsx";
 import { CATEGORIES } from "../../data/sample.js";
 import { burger, pizza, noodles, chicken, heroBurger } from "../../data/images.js";
-import { Empty, Food, RestaurantCard, Tag, toast } from "../../ui/components.jsx";
 import { LOCAL_KEYS, usePersistentState } from "../../lib/localData.js";
 import { api, formatError } from "../../lib/api.js";
 import Icon from "../../ui/Icon.jsx";
+import AIChatBubble from "../AIChatBubble.jsx";
+import { Empty, Food, RestaurantCard, Tag, toast } from "../../ui/components.jsx";
 
 const RESTAURANT_IMAGES = [burger, pizza, noodles, chicken];
 const PAYMENT_LABELS = { cod: "Cash on Delivery", gcash: "GCash (Online)", maya: "Maya (Online)" };
@@ -91,8 +92,6 @@ function CustomerOrderCard({ order, showTimeline = false, onCancel }) {
     ? order.restaurant
     : order.restaurant?.name || "Restaurant";
   const items = Array.isArray(order.items) ? order.items : [];
-  
-  // Relying on the backend calculation
   const cancellable = order.can_cancel === true;
 
   return (
@@ -118,13 +117,12 @@ function CustomerOrderCard({ order, showTimeline = false, onCancel }) {
         <span>Total</span>
         <b>₱{Number(order.total || order.total_amount || 0).toFixed(2)}</b>
       </div>
-      
-      {/* CANCEL BUTTON */}
+
       {onCancel && cancellable && (
         <div style={{ marginTop: "12px", textAlign: "right" }}>
-          <button 
-            type="button" 
-            className="btn gh sm" 
+          <button
+            type="button"
+            className="btn gh sm"
             style={{ color: "#e53e3e", borderColor: "#e53e3e" }}
             onClick={() => onCancel(order.id || order.order_id)}
           >
@@ -143,14 +141,12 @@ function CustomerOrderCard({ order, showTimeline = false, onCancel }) {
   );
 }
 
-// Customer browsing, order placement, favorites, reviews, and chat connected to real API.
 export default function CustomerPortal(props) {
   const [cat, setCat] = useState("All");
   const [favs, setFavs] = usePersistentState(LOCAL_KEYS.favorites, ["Burger House"]);
   const [reviews, setReviews] = usePersistentState(LOCAL_KEYS.reviews, []);
   const [messages, setMessages] = usePersistentState(LOCAL_KEYS.messages, []);
 
-  // Backend state
   const [restaurants, setRestaurants] = useState([]);
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
   const [restaurantsError, setRestaurantsError] = useState("");
@@ -165,7 +161,6 @@ export default function CustomerPortal(props) {
   const [ordersError, setOrdersError] = useState("");
   const [ordersTab, setOrdersTab] = useState("current");
 
-  // Cart & Checkout
   const [cart, setCart] = useState({});
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState("123 Rizal St, Downtown");
@@ -177,7 +172,9 @@ export default function CustomerPortal(props) {
   const submittingRef = useRef(false);
   const [orderConfirmation, setOrderConfirmation] = useState(null);
 
-  // Ratings & Chat
+  const [aiSuggestion, setAiSuggestion] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+
   const [reviewOrder, setReviewOrder] = useState("");
   const [reviewText, setReviewText] = useState("");
   const [rating, setRating] = useState("5");
@@ -190,7 +187,6 @@ export default function CustomerPortal(props) {
     }
   }, [orders, chatOrder]);
 
-  // Load real restaurants and customer order history from backend
   const loadRestaurants = async () => {
     setLoadingRestaurants(true);
     setRestaurantsError("");
@@ -215,7 +211,7 @@ export default function CustomerPortal(props) {
 
   const loadOrders = async () => {
     if (props.isGuest) return;
-    
+
     setLoadingOrders(true);
     setOrdersError("");
     try {
@@ -231,9 +227,29 @@ export default function CustomerPortal(props) {
   useEffect(() => {
     loadRestaurants();
     loadOrders();
-    const interval = setInterval(loadOrders, 10000); // refresh orders periodically
+    const interval = setInterval(loadOrders, 10000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (selectedRestaurant?.id) {
+      setAiLoading(true);
+      setAiSuggestion("");
+
+      api.getAIRecommendation(selectedRestaurant.id)
+        .then((data) => {
+          setAiSuggestion(data.recommendation);
+        })
+        .catch((err) => {
+          console.error("AI Error:", err);
+        })
+        .finally(() => {
+          setAiLoading(false);
+        });
+    } else {
+      setAiSuggestion("");
+    }
+  }, [selectedRestaurant]);
 
   const openRestaurant = async (restaurant) => {
     setSelectedRestaurant(restaurant);
@@ -378,12 +394,11 @@ export default function CustomerPortal(props) {
     }
   };
 
-    const sendMessage = (event) => {
+  const sendMessage = (event) => {
     event.preventDefault();
     const text = chatText.trim();
     if (!orders.some((order) => String(order.id) === String(chatOrder)) || !text) return;
 
-    // 1. Add the customer's message
     setMessages((saved) => [
       ...saved,
       {
@@ -398,7 +413,6 @@ export default function CustomerPortal(props) {
     setChatText("");
     toast("Message sent to the restaurant.");
 
-    // 2. Simulate a restaurant auto-reply after 2 seconds
     setTimeout(() => {
       setMessages((saved) => [
         ...saved,
@@ -441,7 +455,6 @@ export default function CustomerPortal(props) {
     </div>
   );
 
-  // Restaurant menu and checkout views
   const menuView = (restaurant) => {
     const cartLines = menu
       .filter((item) => (cart[item.id] || 0) > 0)
@@ -472,7 +485,7 @@ export default function CustomerPortal(props) {
           </div>
           <div className="row">
             <button
-              className="btn gh"
+              className="gh"
               onClick={() => {
                 setOrderConfirmation(null);
                 setSelectedRestaurant(null);
@@ -589,7 +602,6 @@ export default function CustomerPortal(props) {
               </label>
             )}
 
-            {/* QA Testing Controls */}
             <div
               style={{
                 background: "#f8fafc",
@@ -651,6 +663,30 @@ export default function CustomerPortal(props) {
             Back to Restaurants
           </button>
         </div>
+
+        {aiSuggestion && (
+          <div style={{
+            background: "linear-gradient(135deg, rgba(255,107,0,0.1), rgba(255,107,0,0.05))",
+            border: "1px solid var(--orange)",
+            padding: "16px",
+            borderRadius: "12px",
+            margin: "20px 0"
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+              <span style={{ fontSize: "20px" }}>✨</span>
+              <h4 style={{ margin: 0, color: "var(--orange)" }}>Smart AI Suggestion</h4>
+            </div>
+            <p style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", fontStyle: "italic", color: "var(--fg)" }}>
+              "{aiSuggestion}"
+            </p>
+          </div>
+        )}
+
+        {aiLoading && (
+          <div style={{ padding: "20px 0", color: "var(--orange)", fontSize: "14px", fontWeight: "bold" }}>
+            ✨ AI is analyzing the menu... Please wait.
+          </div>
+        )}
 
         {loadingMenu ? (
           <Empty icon="⏳">Loading menu from server...</Empty>
@@ -717,7 +753,6 @@ export default function CustomerPortal(props) {
             <button
               className="btn"
               onClick={() => {
-                // INTERCEPT GUEST CHECKOUT HERE
                 if (props.isGuest) {
                   toast("Please sign in to place an order.");
                   if (props.onSwitch) props.onSwitch("signin");
@@ -735,8 +770,8 @@ export default function CustomerPortal(props) {
     );
   };
 
-  // Views mapping
   const screens = {
+
     dash: ({ q, setView }) => {
       const list = findRestaurants(q);
       return (
@@ -1041,15 +1076,18 @@ export default function CustomerPortal(props) {
   };
 
   return (
-    <PortalFrame
-      role="CUSTOMER"
-      {...props}
-      placeholder="Search for food, restaurants…"
-      screens={screens}
-      onNavigate={() => {
-        setOrderConfirmation(null);
-        setSelectedRestaurant(null);
-      }}
-    />
+    <>
+      <PortalFrame
+        role="CUSTOMER"
+        {...props}
+        placeholder="Search for food, restaurants…"
+        screens={screens}
+        onNavigate={() => {
+          setOrderConfirmation(null);
+          setSelectedRestaurant(null);
+        }}
+      />
+      <AIChatBubble />
+    </>
   );
 }

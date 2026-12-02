@@ -89,6 +89,13 @@ export async function request(path, { method = "GET", body } = {}) {
 
 export const api = Object.freeze({
   // Auth
+    // AI Recommendation
+      chatWithAI(message) {
+    return request("/ai/chat", { method: "POST", body: { message } });
+  },
+  getAIRecommendation(restaurantId) {
+    return request(`/ai/recommendation/${restaurantId}`);
+  },
   register(payload) {
     return request("/auth/register", { method: "POST", body: payload });
   },

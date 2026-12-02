@@ -16,7 +16,15 @@ use App\Http\Controllers\Api\RiderController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\GoogleController;
 
+
+// Google OAuth Routes
+Route::get('/auth/google/redirect', [GoogleController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
+
+Route::post('/ai/chat', [\App\Http\Controllers\Api\AIChatController::class, 'chat']);
+Route::get('/ai/recommendation/{restaurantId}', [\App\Http\Controllers\Api\AIRecommendationController::class, 'getRecommendation']);
 // ============================================
 // AUTH (public)
 // ============================================
