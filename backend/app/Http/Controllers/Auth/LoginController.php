@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
+<<<<<<< Updated upstream
     /**
      * Endpoint 1: User Login
      * POST /api/auth/login
@@ -19,6 +20,8 @@ class LoginController extends Controller
      * Register a new account.
      * POST /api/auth/register
      */
+=======
+>>>>>>> Stashed changes
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -57,7 +60,28 @@ class LoginController extends Controller
             'account_status' => $status,
         ]);
 
+<<<<<<< Updated upstream
         // IDINAGDAG: Magpadala ng Welcome Notification
+=======
+        // CREATE RESTAURANT PROFILE IF ROLE IS RESTAURANT
+        if ($roleEnum === \App\Enums\UserRole::Restaurant) {
+            $restaurant = \App\Models\Restaurant::create([
+                'name' => $validated['name'] . "'s Restaurant",
+                'address' => 'Please update address',
+                'phone' => $validated['phone'] ?? null,
+                'is_open' => false, // Starts closed until Admin approves
+                'is_disabled' => false,
+                'service_boundary' => [
+                    'lat_center' => 14.5995,
+                    'lng_center' => 120.9842,
+                    'radius_km' => 5,
+                ],
+            ]);
+            
+            $user->update(['restaurant_id' => $restaurant->id]);
+        }
+
+>>>>>>> Stashed changes
         $user->notify(new \App\Notifications\WelcomeNotification());
 
         return response()->json([
@@ -77,24 +101,15 @@ class LoginController extends Controller
         $password = $request->input('password');
 
         if (! $email || ! $password) {
-            return response()->json([
-                'error'   => 'INVALID_CREDENTIALS',
-                'message' => 'Login failed.',
-            ], 401);
+            return response()->json(['error' => 'INVALID_CREDENTIALS', 'message' => 'Login failed.'], 401);
         }
 
         $user = User::where('email', $email)->first();
 
-        // Generic error, prevent account enumeration
         if (! $user || ! Hash::check($password, $user->password)) {
-            return response()->json([
-                'error'   => 'INVALID_CREDENTIALS',
-                'message' => 'Login failed.',
-            ], 401);
+            return response()->json(['error' => 'INVALID_CREDENTIALS', 'message' => 'Login failed.'], 401);
         }
 
-        // Flowchart W1.03: Account status check
-        // Disabled: Sign-in is blocked completely.
         if ($user->account_status === AccountStatus::Disabled) {
             return response()->json([
                 'error'          => 'ACCOUNT_DISABLED',
@@ -103,7 +118,6 @@ class LoginController extends Controller
             ], 403);
         }
 
-        // Issue token for approved and pending_approval accounts (pending is routed to waiting state)
         $token = $user->createToken('auth')->plainTextToken;
 
         return response()->json([
@@ -124,14 +138,12 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-
         return response()->json(['message' => 'Logged out.']);
     }
 
     public function me(Request $request)
     {
         $user = $request->user();
-
         return response()->json([
             'id'             => $user->id,
             'name'           => $user->name,

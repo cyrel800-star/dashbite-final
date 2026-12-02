@@ -55,6 +55,11 @@ class AdminUserController extends Controller
 
         $user->update(['account_status' => AccountStatus::Approved]);
 
+        // OPEN THE RESTAURANT WHEN APPROVED
+        if ($user->role === \App\Enums\UserRole::Restaurant && $user->restaurant) {
+            $user->restaurant->update(['is_open' => true]);
+        }
+
         return response()->json([
             'message' => 'Account approved.',
             'data'    => [

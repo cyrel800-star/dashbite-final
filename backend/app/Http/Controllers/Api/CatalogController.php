@@ -9,10 +9,6 @@ use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
-    /**
-     * GET /api/catalog/restaurants
-     * List orderable restaurants (open + not disabled).
-     */
     public function restaurants(Request $request)
     {
         $restaurants = Restaurant::orderable()
@@ -26,10 +22,6 @@ class CatalogController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/catalog/restaurants/{id}
-     * Restaurant detail. Only orderable restaurants are accessible.
-     */
     public function showRestaurant(int $id)
     {
         $restaurant = Restaurant::orderable()->find($id);
@@ -52,11 +44,6 @@ class CatalogController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/catalog/restaurants/{id}/menu
-     * Menu items for an orderable restaurant.
-     * Excludes unavailable items by default, but allows include_unavailable=1 for inventory visibility.
-     */
     public function menu(Request $request, int $id)
     {
         $restaurant = Restaurant::orderable()->find($id);
@@ -75,7 +62,7 @@ class CatalogController extends Controller
         }
 
         $items = $query
-            ->select(['id', 'name', 'description', 'price', 'is_available'])
+            ->select(['id', 'name', 'description', 'price', 'is_available', 'image_url'])
             ->orderBy('name')
             ->get();
 

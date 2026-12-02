@@ -104,7 +104,7 @@ Route::middleware(['auth:sanctum', 'role:restaurant', 'approved'])->prefix('rest
     // Menu
     Route::get('menu', [RestaurantMenuController::class, 'index']);
     Route::post('menu/items', [RestaurantMenuController::class, 'store']);
-    Route::put('menu/items/{id}', [RestaurantMenuController::class, 'update']);
+    Route::post('menu/items/{id}', [RestaurantMenuController::class, 'update']); // Fallback for file uploads
     Route::patch('menu/items/{id}/availability', [RestaurantMenuController::class, 'toggleAvailability']);
     Route::delete('menu/items/{id}', [RestaurantMenuController::class, 'destroy']);
 
